@@ -1,6 +1,6 @@
 services:
     reaction.manager:
-        class: phpbb\\reaction\\manager
+        class: phpbb\reaction\manager
         arguments:
             - '@dbal.conn'
             - '@auth'
