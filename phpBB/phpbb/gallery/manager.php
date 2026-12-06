@@ -24,6 +24,7 @@ class manager
 	protected $user;
 	protected $albums_table;
 	protected $media_table;
+	protected $attachments_table;
 
 	public function __construct(driver_interface $db, auth $auth, user $user, string $prefix)
 	{
@@ -32,6 +33,7 @@ class manager
 		$this->user = $user;
 		$this->albums_table = $prefix . 'gallery_albums';
 		$this->media_table = $prefix . 'gallery_media';
+		$this->attachments_table = $prefix . 'attachments';
 	}
 
 	public function create_album(string $title, string $description = '', string $visibility = 'private'): int
@@ -66,6 +68,14 @@ class manager
 		if (!$album || (int) $album['user_id'] !== $user_id || mb_strlen($caption, 'UTF-8') > 255)
 		{
 			throw new \RuntimeException('Album not found, not owned by you, or invalid caption.');
+		}
+		$sql = 'SELECT attach_id FROM ' . $this->attachments_table . ' WHERE attach_id = ' . (int) $attachment_id . ' AND poster_id = ' . $user_id;
+		$result = $this->db->sql_query($sql);
+		$attachment = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$attachment)
+		{
+			throw new \\RuntimeException('The attachment must belong to the album owner.');
 		}
 		$data = ['album_id' => $album_id, 'attachment_id' => $attachment_id, 'caption' => trim($caption), 'created_at' => time()];
 		$this->db->sql_query('INSERT INTO ' . $this->media_table . ' ' . $this->db->sql_build_array('INSERT', $data));
