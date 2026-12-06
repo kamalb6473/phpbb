@@ -71,10 +71,27 @@ class manager
 		{
 			throw new \RuntimeException('This group is not open for self-joining.');
 		}
+		$sql = 'SELECT membership_status FROM ' . $this->members_table . ' WHERE group_id = ' . (int) $group_id . ' AND user_id = ' . $user_id;
+		$result = $this->db->sql_query($sql);
+		$existing = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if ($existing && in_array($existing['membership_status'], ['active', 'pending'], true))
+		{
+			return $existing['membership_status'];
+		}
 		$status = $group['join_policy'] === 'approval' ? 'pending' : 'active';
 		$data = ['group_id' => $group_id, 'user_id' => $user_id, 'member_role' => 'member', 'membership_status' => $status, 'joined_at' => time()];
-		$sql = 'INSERT INTO ' . $this->members_table . ' ' . $this->db->sql_build_array('INSERT', $data);
-		$this->db->sql_query($sql);
+		if ($existing)
+		{
+			$this->db->sql_query('UPDATE ' . $this->members_table . ' SET ' . $this->db->sql_build_array('UPDATE', [
+				'member_role' => 'member', 'membership_status' => $status, 'joined_at' => time(),
+			]) . ' WHERE group_id = ' . (int) $group_id . ' AND user_id = ' . $user_id);
+		}
+		else
+		{
+			$sql = 'INSERT INTO ' . $this->members_table . ' ' . $this->db->sql_build_array('INSERT', $data);
+			$this->db->sql_query($sql);
+		}
 		return $status;
 	}
 
