@@ -33,6 +33,7 @@ imports:
     - { resource: services_report.yml }
     - { resource: services_reaction.yml }
     - { resource: services_advanced_poll.yml }
+    - { resource: services_editor.yml }
     - { resource: services_reputation.yml }
     - { resource: services_achievement.yml }
     - { resource: services_activity.yml }
