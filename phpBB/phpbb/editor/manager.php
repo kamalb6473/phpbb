@@ -8,10 +8,10 @@
  *
  */
 
-namespace phpbb\\editor;
+namespace phpbb\editor;
 
-use phpbb\\textformatter\\parser_interface;
-use phpbb\\textformatter\\renderer_interface;
+use phpbb\textformatter\parser_interface;
+use phpbb\textformatter\renderer_interface;
 
 /**
  * Shared rich-text preview pipeline backed by phpBB's configured s9e formatter.
@@ -43,7 +43,7 @@ class manager
 		$length = mb_strlen($source, 'UTF-8');
 		if ($length > $this->max_length)
 		{
-			throw new \\LengthException('The editor content exceeds the configured character limit.');
+			throw new \LengthException('The editor content exceeds the configured character limit.');
 		}
 
 		$parsed = $this->parser->parse($source);
