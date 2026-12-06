@@ -11,11 +11,11 @@
  *
  */
 
-namespace phpbb\\reaction;
+namespace phpbb\reaction;
 
-use phpbb\\auth\\auth;
-use phpbb\\db\\driver\\driver_interface;
-use phpbb\\user;
+use phpbb\auth\auth;
+use phpbb\db\driver\driver_interface;
+use phpbb\user;
 
 /**
  * Stores one reaction per member and post.
@@ -59,7 +59,7 @@ class manager
 	/**
 	 * Set or replace the current member's reaction to a readable post.
 	 *
-	 * @throws \\RuntimeException If the member is anonymous, lacks permission,
+	 * @throws \RuntimeException If the member is anonymous, lacks permission,
 	 *                              the post is unavailable, or reaction is invalid.
 	 */
 	public function react(int $post_id, string $reaction): void
@@ -67,12 +67,12 @@ class manager
 		$user_id = (int) $this->user->data['user_id'];
 		if ($user_id <= 1 || !$this->auth->acl_get('u_react'))
 		{
-			throw new \\RuntimeException('You are not allowed to react to posts.');
+			throw new \RuntimeException('You are not allowed to react to posts.');
 		}
 
 		if (!in_array($reaction, $this->allowed_reactions, true))
 		{
-			throw new \\InvalidArgumentException('Unsupported reaction type.');
+			throw new \InvalidArgumentException('Unsupported reaction type.');
 		}
 
 		$this->assert_post_readable($post_id);
@@ -97,7 +97,7 @@ class manager
 			$this->db->sql_query($sql);
 			$this->db->sql_transaction('commit');
 		}
-		catch (\\Throwable $exception)
+		catch (\Throwable $exception)
 		{
 			$this->db->sql_transaction('rollback');
 			throw $exception;
@@ -112,7 +112,7 @@ class manager
 		$user_id = (int) $this->user->data['user_id'];
 		if ($user_id <= 1 || !$this->auth->acl_get('u_react'))
 		{
-			throw new \\RuntimeException('You are not allowed to remove reactions.');
+			throw new \RuntimeException('You are not allowed to remove reactions.');
 		}
 
 		$this->assert_post_readable($post_id);
@@ -152,7 +152,7 @@ class manager
 	{
 		if ($post_id < 1)
 		{
-			throw new \\InvalidArgumentException('Invalid post ID.');
+			throw new \InvalidArgumentException('Invalid post ID.');
 		}
 
 		$sql = 'SELECT t.forum_id
@@ -166,7 +166,7 @@ class manager
 
 		if (!$row || !$this->auth->acl_get('f_read', (int) $row['forum_id']))
 		{
-			throw new \\RuntimeException('Post not found or not readable.');
+			throw new \RuntimeException('Post not found or not readable.');
 		}
 	}
 }
