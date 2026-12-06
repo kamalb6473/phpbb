@@ -38,6 +38,7 @@ imports:
     - { resource: services_blog.yml }
     - { resource: services_cms.yml }
     - { resource: services_calendar.yml }
+    - { resource: services_community_group.yml }
     - { resource: services_gallery.yml }
     - { resource: services_downloads.yml }
     - { resource: services_profile_wall.yml }
