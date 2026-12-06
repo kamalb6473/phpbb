@@ -64,9 +64,11 @@ A feature is not complete merely because its table or route exists. It must incl
 
 ## Current status
 
-The first two core service foundations are committed on `feature/native-community-suite`:
+Four native core service foundations are committed on `feature/native-community-suite`:
 
 - **Reactions:** reversible `post_reactions` migration, `u_react` permission, Symfony service, and manager operations to add/replace/remove a member's reaction and read per-post counts. Read ACL is checked before accessing a post.
 - **Topic tags:** reversible `topic_tags` migration, `u_tag_topics` permission, Symfony service, and manager operations to normalize and replace up to 10 tags, retrieve tags for a readable topic, and find readable topics by tag.
+- **Reputation:** append-only `reputation_entries` ledger with a composite source identity to prevent duplicate events, bounded point changes, self-award prevention, and score/history queries.
+- **Achievements:** definition and award tables, administrator-only definition/award operations, unique one-time awards per member, and member achievement retrieval.
 
-These are service/data-layer foundations, not complete end-user features. Controllers/routes, forms and CSRF integration, language strings, Twig UI, ACP configuration, automated tests, and runtime migration verification remain outstanding. Continue to treat every item as incomplete until its full acceptance criteria are met.
+These are service/data-layer foundations, not complete end-user features. Automatic achievement criteria evaluation, reputation reversal/moderation workflows, controllers/routes, forms and CSRF integration, language strings, Twig UI, ACP configuration, automated tests, and runtime migration verification remain outstanding. Continue to treat every item as incomplete until its full acceptance criteria are met.
