@@ -77,7 +77,7 @@ class manager
 			{
 				if (mb_strlen($option, 'UTF-8') > 255)
 				{
-					throw new \\InvalidArgumentException('Each poll option must contain no more than 255 characters.');
+					throw new \InvalidArgumentException('Each poll option must contain no more than 255 characters.');
 				}
 				$clean_options[$option] = $option;
 			}
