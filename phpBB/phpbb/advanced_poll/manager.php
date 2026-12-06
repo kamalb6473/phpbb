@@ -132,7 +132,11 @@ class manager
 			throw new \RuntimeException('You must be logged in to vote.');
 		}
 		$poll = $this->get_poll($poll_id);
-		$this->assert_topic_readable((int) $poll['topic_id']);
+		$forum_id = $this->assert_topic_readable((int) $poll['topic_id']);
+		if (!$this->auth->acl_get('f_vote', $forum_id))
+		{
+			throw new \\RuntimeException('You are not allowed to vote in this forum.');
+		}
 		if ((int) $poll['closes_at'] !== 0 && (int) $poll['closes_at'] <= time())
 		{
 			throw new \RuntimeException('This poll is closed.');
