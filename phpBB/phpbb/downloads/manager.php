@@ -24,6 +24,7 @@ class manager
 	protected $user;
 	protected $items_table;
 	protected $categories_table;
+	protected $attachments_table;
 
 	public function __construct(driver_interface $db, auth $auth, user $user, string $prefix)
 	{
@@ -32,6 +33,7 @@ class manager
 		$this->user = $user;
 		$this->items_table = $prefix . 'download_items';
 		$this->categories_table = $prefix . 'download_categories';
+		$this->attachments_table = $prefix . 'attachments';
 	}
 
 	public function create_category(string $title, string $description = '', int $parent_id = 0): int
@@ -69,6 +71,14 @@ class manager
 		if (!$category)
 		{
 			throw new \InvalidArgumentException('Download category does not exist.');
+		}
+		$sql = 'SELECT attach_id FROM ' . $this->attachments_table . ' WHERE attach_id = ' . (int) $attachment_id . ' AND poster_id = ' . $user_id;
+		$result = $this->db->sql_query($sql);
+		$attachment = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$attachment)
+		{
+			throw new \\RuntimeException('The download attachment must belong to the submitting member.');
 		}
 		$data = ['category_id' => $category_id, 'user_id' => $user_id, 'attachment_id' => $attachment_id, 'title' => $title, 'description' => trim($description), 'item_status' => 'pending', 'created_at' => time(), 'download_count' => 0];
 		$this->db->sql_query('INSERT INTO ' . $this->items_table . ' ' . $this->db->sql_build_array('INSERT', $data));
