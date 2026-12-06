@@ -47,7 +47,7 @@ class manager
 	}
 
 	/**
-	 * Create or update an achievement definition. Translation keys are stored,
+	 * Register an achievement definition. IDs are unique and duplicate definitions are rejected. Translation keys are stored,
 	 * never arbitrary HTML or executable content.
 	 */
 	public function define(string $achievement_id, string $title_key, string $description_key, string $icon, int $points = 0): void
@@ -83,7 +83,7 @@ class manager
 			throw new \\InvalidArgumentException('Invalid target member.');
 		}
 		$sql = 'SELECT achievement_id FROM ' . $this->definitions_table . '
-			WHERE achievement_id = \' ' . $this->db->sql_escape($achievement_id) . ' \' AND enabled = 1';
+			WHERE achievement_id = \'' . $this->db->sql_escape($achievement_id) . '\' AND enabled = 1
 		$result = $this->db->sql_query($sql);
 		$definition = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
