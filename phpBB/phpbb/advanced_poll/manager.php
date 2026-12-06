@@ -190,7 +190,7 @@ class manager
 			$this->db->sql_freeresult($result);
 			if ($existing && !(bool) $poll['allow_vote_change'])
 			{
-				throw new \\RuntimeException('You have already voted and vote changes are disabled.');
+				throw new \RuntimeException('You have already voted and vote changes are disabled.');
 			}
 
 			$this->db->sql_query('DELETE FROM ' . $this->votes_table . ' WHERE poll_id = ' . (int) $poll_id . ' AND user_id = ' . $user_id);
