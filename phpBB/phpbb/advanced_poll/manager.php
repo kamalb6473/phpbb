@@ -232,7 +232,12 @@ class manager
 			}
 			$this->db->sql_freeresult($result);
 		}
-		$poll['total_votes'] = array_sum(array_column($poll['options'], 'vote_count'));
+		$sql = 'SELECT COUNT(DISTINCT user_id) AS total_votes
+			FROM ' . $this->votes_table . '
+			WHERE poll_id = ' . (int) $poll_id;
+		$result = $this->db->sql_query($sql);
+		$poll['total_votes'] = (int) $this->db->sql_fetchfield('total_votes');
+		$this->db->sql_freeresult($result);
 		return $poll;
 	}
 
