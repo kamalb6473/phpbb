@@ -78,8 +78,15 @@ class manager
 			throw new \InvalidArgumentException('Calendar event does not exist.');
 		}
 		$data = ['event_id' => $event_id, 'user_id' => $user_id, 'rsvp_status' => $status, 'updated_at' => time()];
-		$this->db->sql_query('UPDATE ' . $this->rsvps_table . ' SET ' . $this->db->sql_build_array('UPDATE', ['rsvp_status' => $status, 'updated_at' => time()]) . ' WHERE event_id = ' . (int) $event_id . ' AND user_id = ' . $user_id);
-		if (!$this->db->sql_affectedrows())
+		$sql = 'SELECT event_id FROM ' . $this->rsvps_table . ' WHERE event_id = ' . (int) $event_id . ' AND user_id = ' . $user_id;
+		$result = $this->db->sql_query($sql);
+		$existing = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if ($existing)
+		{
+			$this->db->sql_query('UPDATE ' . $this->rsvps_table . ' SET ' . $this->db->sql_build_array('UPDATE', ['rsvp_status' => $status, 'updated_at' => time()]) . ' WHERE event_id = ' . (int) $event_id . ' AND user_id = ' . $user_id);
+		}
+		else
 		{
 			$this->db->sql_query('INSERT INTO ' . $this->rsvps_table . ' ' . $this->db->sql_build_array('INSERT', $data));
 		}
