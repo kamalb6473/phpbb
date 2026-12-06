@@ -1,0 +1,8 @@
+services:
+    achievement.manager:
+        class: phpbb\achievement\manager
+        arguments:
+            - '@dbal.conn'
+            - '@auth'
+            - '@user'
+            - '%core.table_prefix%'
