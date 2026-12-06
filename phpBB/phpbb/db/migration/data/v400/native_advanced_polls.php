@@ -47,7 +47,7 @@ class native_advanced_polls extends migration
 					],
 					'PRIMARY_KEY' => 'poll_id',
 					'KEYS' => [
-						'advanced_poll_topic' => ['UNIQUE', 'topic_id'],
+						'advanced_poll_topic' => ['UNIQUE', ['topic_id']],
 						'advanced_poll_expiry' => ['INDEX', ['closes_at']],
 					],
 				],
