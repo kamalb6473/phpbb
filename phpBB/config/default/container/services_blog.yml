@@ -1,0 +1,8 @@
+services:
+    blog.manager:
+        class: phpbb\blog\manager
+        arguments:
+            - '@dbal.conn'
+            - '@auth'
+            - '@user'
+            - '%core.table_prefix%'
