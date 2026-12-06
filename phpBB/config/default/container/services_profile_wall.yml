@@ -1,0 +1,9 @@
+services:
+    profile_wall.manager:
+        class: phpbb\profile_wall\manager
+        arguments:
+            - '@dbal.conn'
+            - '@auth'
+            - '@user'
+            - '%core.table_prefix%'
+
