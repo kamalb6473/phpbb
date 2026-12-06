@@ -128,6 +128,9 @@ class native_groups_calendar extends migration
 			['if', [
 				['permission.role_exists', ['ROLE_USER_FULL']],
 				['permission.permission_set', ['ROLE_USER_FULL', 'u_create_event']],
+			]],
+			['if', [
+				['permission.role_exists', ['ROLE_USER_FULL']],
 				['permission.permission_set', ['ROLE_USER_FULL', 'u_view_calendar']],
 			]],
 			['if', [
@@ -137,6 +140,9 @@ class native_groups_calendar extends migration
 			['if', [
 				['permission.role_exists', ['ROLE_USER_STANDARD']],
 				['permission.permission_set', ['ROLE_USER_STANDARD', 'u_create_event']],
+			]],
+			['if', [
+				['permission.role_exists', ['ROLE_USER_STANDARD']],
 				['permission.permission_set', ['ROLE_USER_STANDARD', 'u_view_calendar']],
 			]],
 		];
