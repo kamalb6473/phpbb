@@ -8,11 +8,11 @@
  *
  */
 
-namespace phpbb\\advanced_poll;
+namespace phpbb\advanced_poll;
 
-use phpbb\\auth\\auth;
-use phpbb\\db\\driver\\driver_interface;
-use phpbb\\user;
+use phpbb\auth\auth;
+use phpbb\db\driver\driver_interface;
+use phpbb\user;
 
 /**
  * Manages enhanced single-question polls attached to existing topics.
@@ -52,18 +52,18 @@ class manager
 		$user_id = (int) $this->user->data['user_id'];
 		if ($user_id <= 1 || !$this->auth->acl_get('u_create_advanced_poll'))
 		{
-			throw new \\RuntimeException('You are not allowed to create polls.');
+			throw new \RuntimeException('You are not allowed to create polls.');
 		}
 		$forum_id = $this->assert_topic_readable($topic_id);
 		if (!$this->auth->acl_get('f_poll', $forum_id) || !$this->auth->acl_get('f_post', $forum_id))
 		{
-			throw new \\RuntimeException('You are not allowed to create a poll in this forum.');
+			throw new \RuntimeException('You are not allowed to create a poll in this forum.');
 		}
 
 		$title = trim($title);
 		if ($title === '' || mb_strlen($title, 'UTF-8') > 255)
 		{
-			throw new \\InvalidArgumentException('Poll title must contain 1–255 characters.');
+			throw new \InvalidArgumentException('Poll title must contain 1–255 characters.');
 		}
 		$clean_options = [];
 		foreach ($options as $option)
@@ -81,12 +81,12 @@ class manager
 		$clean_options = array_values($clean_options);
 		if (count($clean_options) < 2 || count($clean_options) > 20)
 		{
-			throw new \\InvalidArgumentException('A poll requires between 2 and 20 distinct options.');
+			throw new \InvalidArgumentException('A poll requires between 2 and 20 distinct options.');
 		}
 		$max_choices = max(1, min(count($clean_options), $max_choices));
 		if ($closes_at !== 0 && $closes_at <= time())
 		{
-			throw new \\InvalidArgumentException('Poll closing time must be in the future.');
+			throw new \InvalidArgumentException('Poll closing time must be in the future.');
 		}
 
 		$this->db->sql_transaction('begin');
@@ -112,7 +112,7 @@ class manager
 			$this->db->sql_transaction('commit');
 			return $poll_id;
 		}
-		catch (\\Throwable $exception)
+		catch (\Throwable $exception)
 		{
 			$this->db->sql_transaction('rollback');
 			throw $exception;
@@ -129,18 +129,18 @@ class manager
 		$user_id = (int) $this->user->data['user_id'];
 		if ($user_id <= 1)
 		{
-			throw new \\RuntimeException('You must be logged in to vote.');
+			throw new \RuntimeException('You must be logged in to vote.');
 		}
 		$poll = $this->get_poll($poll_id);
 		$this->assert_topic_readable((int) $poll['topic_id']);
 		if ((int) $poll['closes_at'] !== 0 && (int) $poll['closes_at'] <= time())
 		{
-			throw new \\RuntimeException('This poll is closed.');
+			throw new \RuntimeException('This poll is closed.');
 		}
 		$option_ids = array_values(array_unique(array_filter(array_map('intval', $option_ids), static function ($id) { return $id > 0; })));
 		if (!$option_ids || count($option_ids) > (int) $poll['max_choices'])
 		{
-			throw new \\InvalidArgumentException('Select between one and the permitted maximum number of options.');
+			throw new \InvalidArgumentException('Select between one and the permitted maximum number of options.');
 		}
 
 		$valid_ids = [];
@@ -155,7 +155,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (count($valid_ids) !== count($option_ids))
 		{
-			throw new \\InvalidArgumentException('One or more selected options do not belong to this poll.');
+			throw new \InvalidArgumentException('One or more selected options do not belong to this poll.');
 		}
 
 		$sql = 'SELECT COUNT(*) AS vote_count FROM ' . $this->votes_table . '
@@ -165,7 +165,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if ($existing && !(bool) $poll['allow_vote_change'])
 		{
-			throw new \\RuntimeException('You have already voted and vote changes are disabled.');
+			throw new \RuntimeException('You have already voted and vote changes are disabled.');
 		}
 
 		$this->db->sql_transaction('begin');
@@ -179,7 +179,7 @@ class manager
 			}
 			$this->db->sql_transaction('commit');
 		}
-		catch (\\Throwable $exception)
+		catch (\Throwable $exception)
 		{
 			$this->db->sql_transaction('rollback');
 			throw $exception;
@@ -239,7 +239,7 @@ class manager
 		$this->assert_topic_readable((int) $poll['topic_id']);
 		if ($poll['voter_visibility'] !== 'public')
 		{
-			throw new \\RuntimeException('Voter identities are hidden for this poll.');
+			throw new \RuntimeException('Voter identities are hidden for this poll.');
 		}
 		$sql = 'SELECT user_id FROM ' . $this->votes_table . '
 			WHERE poll_id = ' . (int) $poll_id . ' AND option_id = ' . (int) $option_id;
@@ -257,7 +257,7 @@ class manager
 	{
 		if ($poll_id < 1)
 		{
-			throw new \\InvalidArgumentException('Invalid poll ID.');
+			throw new \InvalidArgumentException('Invalid poll ID.');
 		}
 		$sql = 'SELECT * FROM ' . $this->polls_table . ' WHERE poll_id = ' . (int) $poll_id;
 		$result = $this->db->sql_query($sql);
@@ -265,7 +265,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$poll)
 		{
-			throw new \\RuntimeException('Poll not found.');
+			throw new \RuntimeException('Poll not found.');
 		}
 		return $poll;
 	}
@@ -278,7 +278,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$row || !$this->auth->acl_get('f_read', (int) $row['forum_id']))
 		{
-			throw new \\RuntimeException('Topic not found or not readable.');
+			throw new \RuntimeException('Topic not found or not readable.');
 		}
 		return (int) $row['forum_id'];
 	}
