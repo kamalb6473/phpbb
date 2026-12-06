@@ -49,20 +49,20 @@ class manager
 	/**
 	 * Record one reputation event. Repeating the same source identity is rejected.
 	 *
-	 * @throws \\RuntimeException
-	 * @throws \\InvalidArgumentException
+	 * @throws \RuntimeException
+	 * @throws \InvalidArgumentException
 	 */
 	public function record(int $target_user_id, int $points, string $source_type, int $source_id, string $reason): void
 	{
 		$actor_id = (int) $this->user->data['user_id'];
 		if ($actor_id <= 1 || !$this->auth->acl_get('u_give_reputation'))
 		{
-			throw new \\RuntimeException('You are not allowed to give reputation.');
+			throw new \RuntimeException('You are not allowed to give reputation.');
 		}
 		if ($target_user_id <= 1 || $target_user_id === $actor_id || $source_id < 1 ||
 			!preg_match('/^[a-z][a-z0-9_]{0,23}$/', $source_type) || $points === 0 || abs($points) > 10)
 		{
-			throw new \\InvalidArgumentException('Invalid reputation event.');
+			throw new \InvalidArgumentException('Invalid reputation event.');
 		}
 
 		$sql = 'SELECT user_id FROM ' . $this->users_table . ' WHERE user_id = ' . (int) $target_user_id;
@@ -71,7 +71,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$target)
 		{
-			throw new \\InvalidArgumentException('Target member does not exist.');
+			throw new \InvalidArgumentException('Target member does not exist.');
 		}
 
 		$sql_ary = [
