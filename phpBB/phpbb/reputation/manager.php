@@ -106,6 +106,34 @@ class manager
 	}
 
 	/**
+	 * Return members ranked by their net reputation score.
+	 *
+	 * @return array<int, array{user_id: int, username: string, reputation_score: int}>
+	 */
+	public function get_leaderboard(int $limit = 20): array
+	{
+		$limit = max(1, min(100, $limit));
+		$sql = 'SELECT u.user_id, u.username, COALESCE(SUM(r.points), 0) AS reputation_score
+			FROM ' . $this->users_table . ' u
+			INNER JOIN ' . $this->entries_table . ' r ON r.user_id = u.user_id
+			WHERE u.user_id > 1
+			GROUP BY u.user_id, u.username
+			ORDER BY reputation_score DESC, u.user_id ASC';
+		$result = $this->db->sql_query_limit($sql, $limit);
+		$members = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$members[] = [
+				'user_id' => (int) $row['user_id'],
+				'username' => (string) $row['username'],
+				'reputation_score' => (int) $row['reputation_score'],
+			];
+		}
+		$this->db->sql_freeresult($result);
+		return $members;
+	}
+
+	/**
 	 * Return recent ledger entries for a member.
 	 *
 	 * @return array<int, array<string, mixed>>
