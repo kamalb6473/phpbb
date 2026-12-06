@@ -1,0 +1,8 @@
+services:
+    community_group.manager:
+        class: phpbb\community_group\manager
+        arguments:
+            - '@dbal.conn'
+            - '@auth'
+            - '@user'
+            - '%core.table_prefix%'
