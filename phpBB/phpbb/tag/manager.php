@@ -146,7 +146,7 @@ class manager
 		$sql = 'SELECT tt.topic_id, t.forum_id
 			FROM ' . $this->tags_table . ' tt
 			JOIN ' . $this->topics_table . ' t ON t.topic_id = tt.topic_id
-			WHERE tt.tag = \' ' . $this->db->sql_escape($tag) . ' \'
+			WHERE tt.tag = \' ' . $this->db->sql_escape($tag) . '\'
 			ORDER BY tt.tag_time DESC';
 		$result = $this->db->sql_query_limit($sql, $limit * 5);
 		$topic_ids = [];
