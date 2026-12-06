@@ -1,0 +1,114 @@
+<?php
+/**
+ *
+ * This file is part of the phpBB Forum Software package.
+ *
+ * @copyright (c) phpBB Limited <https://www.phpbb.com>
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+namespace phpbb\blog;
+
+use phpbb\auth\auth;
+use phpbb\db\driver\driver_interface;
+use phpbb\user;
+
+/**
+ * Member blog entries and comments with owner and visibility enforcement.
+ */
+class manager
+{
+	protected $db;
+	protected $auth;
+	protected $user;
+	protected $entries_table;
+	protected $comments_table;
+
+	public function __construct(driver_interface $db, auth $auth, user $user, string $prefix)
+	{
+		$this->db = $db;
+		$this->auth = $auth;
+		$this->user = $user;
+		$this->entries_table = $prefix . 'blog_entries';
+		$this->comments_table = $prefix . 'blog_comments';
+	}
+
+	public function save(int $entry_id, string $title, string $body, string $visibility = 'private', bool $publish = false): int
+	{
+		$user_id = (int) $this->user->data['user_id'];
+		$title = trim($title);
+		$body = trim($body);
+		if ($user_id <= 1 || !$this->auth->acl_get('u_blog'))
+		{
+			throw new \RuntimeException('You are not allowed to publish blog entries.');
+		}
+		if ($title === '' || mb_strlen($title, 'UTF-8') > 255 || $body === '' || mb_strlen($body, 'UTF-8') > 50000 ||
+			!in_array($visibility, ['public', 'members', 'private'], true))
+		{
+			throw new \InvalidArgumentException('Invalid blog entry.');
+		}
+		$now = time();
+		$data = [
+			'title' => $title,
+			'body' => $body,
+			'visibility' => $visibility,
+			'entry_status' => $publish ? 'published' : 'draft',
+			'updated_at' => $now,
+		];
+		if ($entry_id > 0)
+		{
+			$sql = 'SELECT user_id FROM ' . $this->entries_table . ' WHERE entry_id = ' . (int) $entry_id;
+			$result = $this->db->sql_query($sql);
+			$row = $this->db->sql_fetchrow($result);
+			$this->db->sql_freeresult($result);
+			if (!$row || (int) $row['user_id'] !== $user_id)
+			{
+				throw new \RuntimeException('Blog entry not found or not owned by you.');
+			}
+			$this->db->sql_query('UPDATE ' . $this->entries_table . ' SET ' . $this->db->sql_build_array('UPDATE', $data) . ' WHERE entry_id = ' . (int) $entry_id);
+			return $entry_id;
+		}
+		$data['user_id'] = $user_id;
+		$data['created_at'] = $now;
+		$this->db->sql_query('INSERT INTO ' . $this->entries_table . ' ' . $this->db->sql_build_array('INSERT', $data));
+		return (int) $this->db->sql_nextid();
+	}
+
+	public function get_entry(int $entry_id): ?array
+	{
+		$sql = 'SELECT * FROM ' . $this->entries_table . ' WHERE entry_id = ' . (int) $entry_id;
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$row)
+		{
+			return null;
+		}
+		$viewer = (int) $this->user->data['user_id'];
+		$owner = (int) $row['user_id'] === $viewer;
+		if (!$owner && ($row['entry_status'] !== 'published' || ($row['visibility'] === 'private') ||
+			($row['visibility'] === 'members' && $viewer <= 1)))
+		{
+			return null;
+		}
+		return $row;
+	}
+
+	public function add_comment(int $entry_id, string $body): int
+	{
+		$user_id = (int) $this->user->data['user_id'];
+		if ($user_id <= 1 || !$this->auth->acl_get('u_blog') || !$this->get_entry($entry_id))
+		{
+			throw new \RuntimeException('You cannot comment on this blog entry.');
+		}
+		$body = trim($body);
+		if ($body === '' || mb_strlen($body, 'UTF-8') > 5000)
+		{
+			throw new \InvalidArgumentException('Invalid blog comment.');
+		}
+		$data = ['entry_id' => $entry_id, 'user_id' => $user_id, 'body' => $body, 'comment_status' => 'visible', 'created_at' => time()];
+		$this->db->sql_query('INSERT INTO ' . $this->comments_table . ' ' . $this->db->sql_build_array('INSERT', $data));
+		return (int) $this->db->sql_nextid();
+	}
+}
