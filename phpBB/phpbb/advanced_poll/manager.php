@@ -75,6 +75,10 @@ class manager
 			$option = trim($option);
 			if ($option !== '')
 			{
+				if (mb_strlen($option, 'UTF-8') > 255)
+				{
+					throw new \\InvalidArgumentException('Each poll option must contain no more than 255 characters.');
+				}
 				$clean_options[$option] = $option;
 			}
 		}
@@ -106,7 +110,7 @@ class manager
 			$poll_id = (int) $this->db->sql_nextid();
 			foreach ($clean_options as $order => $option)
 			{
-				$data = ['poll_id' => $poll_id, 'option_text' => mb_substr($option, 0, 255, 'UTF-8'), 'display_order' => $order];
+				$data = ['poll_id' => $poll_id, 'option_text' => $option, 'display_order' => $order];
 				$this->db->sql_query('INSERT INTO ' . $this->options_table . ' ' . $this->db->sql_build_array('INSERT', $data));
 			}
 			$this->db->sql_transaction('commit');
