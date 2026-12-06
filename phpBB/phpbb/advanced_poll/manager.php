@@ -176,19 +176,23 @@ class manager
 			throw new \InvalidArgumentException('One or more selected options do not belong to this poll.');
 		}
 
-		$sql = 'SELECT COUNT(*) AS vote_count FROM ' . $this->votes_table . '
-			WHERE poll_id = ' . (int) $poll_id . ' AND user_id = ' . $user_id;
-		$result = $this->db->sql_query($sql);
-		$existing = (int) $this->db->sql_fetchfield('vote_count');
-		$this->db->sql_freeresult($result);
-		if ($existing && !(bool) $poll['allow_vote_change'])
-		{
-			throw new \RuntimeException('You have already voted and vote changes are disabled.');
-		}
-
 		$this->db->sql_transaction('begin');
 		try
 		{
+			// Serialize ballot updates on this poll row before checking prior votes.
+			// The no-op update acquires a write lock on supported database engines.
+			$this->db->sql_query('UPDATE ' . $this->polls_table . ' SET poll_id = poll_id WHERE poll_id = ' . (int) $poll_id);
+
+			$sql = 'SELECT COUNT(*) AS vote_count FROM ' . $this->votes_table . '
+				WHERE poll_id = ' . (int) $poll_id . ' AND user_id = ' . $user_id;
+			$result = $this->db->sql_query($sql);
+			$existing = (int) $this->db->sql_fetchfield('vote_count');
+			$this->db->sql_freeresult($result);
+			if ($existing && !(bool) $poll['allow_vote_change'])
+			{
+				throw new \\RuntimeException('You have already voted and vote changes are disabled.');
+			}
+
 			$this->db->sql_query('DELETE FROM ' . $this->votes_table . ' WHERE poll_id = ' . (int) $poll_id . ' AND user_id = ' . $user_id);
 			foreach ($valid_ids as $option_id)
 			{
