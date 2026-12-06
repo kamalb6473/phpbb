@@ -1,0 +1,9 @@
+services:
+    activity.manager:
+        class: phpbb\activity\manager
+        arguments:
+            - '@dbal.conn'
+            - '@auth'
+            - '@user'
+            - '%core.table_prefix%'
+
