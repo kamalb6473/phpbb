@@ -22,7 +22,7 @@ class phpbb_advanced_poll_manager_test extends phpbb_test_case
 			->getMock();
 		$user->data = array('user_id' => $user_id);
 
-		return new \\phpbb\\advanced_poll\\manager($db, $auth, $user, 'phpbb_');
+		return new \phpbb\advanced_poll\manager($db, $auth, $user, 'phpbb_');
 	}
 
 	public function test_guest_cannot_create_poll()
