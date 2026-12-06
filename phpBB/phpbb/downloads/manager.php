@@ -78,7 +78,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$attachment)
 		{
-			throw new \\RuntimeException('The download attachment must belong to the submitting member.');
+			throw new \RuntimeException('The download attachment must belong to the submitting member.');
 		}
 		$data = ['category_id' => $category_id, 'user_id' => $user_id, 'attachment_id' => $attachment_id, 'title' => $title, 'description' => trim($description), 'item_status' => 'pending', 'created_at' => time(), 'download_count' => 0];
 		$this->db->sql_query('INSERT INTO ' . $this->items_table . ' ' . $this->db->sql_build_array('INSERT', $data));
