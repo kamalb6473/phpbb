@@ -104,6 +104,10 @@ class native_reputation_achievements extends migration
 				['permission.role_exists', ['ROLE_USER_STANDARD']],
 				['permission.permission_set', ['ROLE_USER_STANDARD', 'u_give_reputation']],
 			]],
+			['if', [
+				['permission.role_exists', ['ROLE_ADMIN_FULL']],
+				['permission.permission_set', ['ROLE_ADMIN_FULL', 'a_manage_achievements']],
+			]],
 		];
 	}
 
