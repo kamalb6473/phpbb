@@ -64,7 +64,7 @@ A feature is not complete merely because its table or route exists. It must incl
 
 ## Current status
 
-Six native core service foundations are committed on `feature/native-community-suite`:
+Nine native core service foundations are committed on `feature/native-community-suite`:
 
 - **Reactions:** reversible `post_reactions` migration, `u_react` permission, Symfony service, and manager operations to add/replace/remove a member's reaction and read per-post counts. Read ACL is checked before accessing a post.
 - **Topic tags:** reversible `topic_tags` migration, `u_tag_topics` permission, Symfony service, and manager operations to normalize and replace up to 10 tags, retrieve tags for a readable topic, and find readable topics by tag.
