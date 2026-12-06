@@ -49,6 +49,7 @@ class manager
 		}
 		$data = [
 			'user_id' => $user_id,
+			'owner_id' => $user_id,
 			'title' => trim($title),
 			'description' => trim($description),
 			'starts_at' => $starts_at,
@@ -69,7 +70,7 @@ class manager
 		{
 			throw new \RuntimeException('You are not allowed to RSVP to calendar events.');
 		}
-		$sql = "SELECT event_id FROM " . $this->events_table . " WHERE event_id = " . (int) $event_id . " AND event_status = 'published'";
+		$sql = "SELECT event_id FROM " . $this->events_table . " WHERE event_id = " . (int) $event_id . " AND event_status = 'published' AND (visibility = 'public' OR visibility = 'members' OR user_id = " . $user_id . ")";
 		$result = $this->db->sql_query($sql);
 		$event = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
@@ -102,6 +103,7 @@ class manager
 		$limit = max(1, min(100, $limit));
 		$sql = "SELECT event_id, user_id, title, description, starts_at, ends_at, timezone, recurrence, repeat_until
 			FROM " . $this->events_table . " WHERE event_status = 'published' AND starts_at >= " . (int) $from . "
+			AND (visibility = 'public' OR (visibility = 'members' AND " . (int) $this->user->data['user_id'] . " > 1) OR user_id = " . (int) $this->user->data['user_id'] . ")
 			ORDER BY starts_at ASC";
 		$result = $this->db->sql_query_limit($sql, $limit);
 		$events = [];
