@@ -146,6 +146,54 @@ class manager
 	}
 
 	/**
+	 * Return the current member's reaction, or null when they have not reacted.
+	 */
+	public function get_my_reaction(int $post_id): ?string
+	{
+		$this->assert_post_readable($post_id);
+		$user_id = (int) $this->user->data['user_id'];
+		if ($user_id <= 1)
+		{
+			return null;
+		}
+
+		$sql = 'SELECT reaction
+			FROM ' . $this->reactions_table . '
+			WHERE post_id = ' . (int) $post_id . ' AND user_id = ' . $user_id;
+		$result = $this->db->sql_query($sql);
+		$reaction = $this->db->sql_fetchfield('reaction');
+		$this->db->sql_freeresult($result);
+		return $reaction === false ? null : (string) $reaction;
+	}
+
+	/**
+	 * Return the members who reacted to a post, grouped by reaction type.
+	 *
+	 * @return array<string, array<int, array{user_id: int, reaction_time: int}>>
+	 */
+	public function get_reactions(int $post_id, int $limit = 100): array
+	{
+		$this->assert_post_readable($post_id);
+		$limit = max(1, min(500, $limit));
+		$sql = 'SELECT user_id, reaction, reaction_time
+			FROM ' . $this->reactions_table . '
+			WHERE post_id = ' . (int) $post_id . '
+			ORDER BY reaction_time DESC';
+		$result = $this->db->sql_query_limit($sql, $limit);
+		$reactions = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$type = (string) $row['reaction'];
+			$reactions[$type][] = [
+				'user_id' => (int) $row['user_id'],
+				'reaction_time' => (int) $row['reaction_time'],
+			];
+		}
+		$this->db->sql_freeresult($result);
+		return $reactions;
+	}
+
+	/**
 	 * Ensure the post exists and its forum is readable by the current member.
 	 */
 	protected function assert_post_readable(int $post_id): void
