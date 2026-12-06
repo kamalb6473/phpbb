@@ -75,7 +75,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$attachment)
 		{
-			throw new \\RuntimeException('The attachment must belong to the album owner.');
+			throw new \RuntimeException('The attachment must belong to the album owner.');
 		}
 		$data = ['album_id' => $album_id, 'attachment_id' => $attachment_id, 'caption' => trim($caption), 'created_at' => time()];
 		$this->db->sql_query('INSERT INTO ' . $this->media_table . ' ' . $this->db->sql_build_array('INSERT', $data));
