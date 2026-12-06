@@ -57,7 +57,7 @@ class manager
 			$this->db->sql_freeresult($result);
 			if (!$membership)
 			{
-				throw new \\RuntimeException('Only active group members may create group events.');
+				throw new \RuntimeException('Only active group members may create group events.');
 			}
 		}
 		$data = [
@@ -101,7 +101,7 @@ class manager
 			$this->db->sql_freeresult($result);
 			if (!$membership)
 			{
-				throw new \\RuntimeException('Only active group members may RSVP to group events.');
+				throw new \RuntimeException('Only active group members may RSVP to group events.');
 			}
 		}
 		$data = ['event_id' => $event_id, 'user_id' => $user_id, 'rsvp_status' => $status, 'updated_at' => time()];
