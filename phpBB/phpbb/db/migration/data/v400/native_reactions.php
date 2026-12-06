@@ -11,9 +11,9 @@
  *
  */
 
-namespace phpbb\\db\\migration\\data\\v400;
+namespace phpbb\db\migration\data\v400;
 
-use phpbb\\db\\migration\\migration;
+use phpbb\db\migration\migration;
 
 /**
  * Native post reactions foundation.
@@ -22,7 +22,7 @@ class native_reactions extends migration
 {
 	public static function depends_on(): array
 	{
-		return ['\\phpbb\\db\\migration\\data\\v400\\dev'];
+		return ['\phpbb\db\migration\data\v400\dev'];
 	}
 
 	public function effectively_installed(): bool
