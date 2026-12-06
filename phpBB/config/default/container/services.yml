@@ -34,6 +34,8 @@ imports:
     - { resource: services_reaction.yml }
     - { resource: services_reputation.yml }
     - { resource: services_achievement.yml }
+    - { resource: services_activity.yml }
+    - { resource: services_profile_wall.yml }
     - { resource: services_tag.yml }
     - { resource: services_routing.yml }
     - { resource: services_search.yml }
