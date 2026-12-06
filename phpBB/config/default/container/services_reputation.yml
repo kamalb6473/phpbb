@@ -1,0 +1,8 @@
+services:
+    reputation.manager:
+        class: phpbb\reputation\manager
+        arguments:
+            - '@dbal.conn'
+            - '@auth'
+            - '@user'
+            - '%core.table_prefix%'
