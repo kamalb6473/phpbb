@@ -81,6 +81,9 @@ class manager
 		$this->db->sql_transaction('begin');
 		try
 		{
+			// Serialize reaction changes on this post before replacing the member's row.
+			$this->db->sql_query('UPDATE ' . $this->posts_table . ' SET post_id = post_id WHERE post_id = ' . (int) $post_id);
+
 			$sql = 'DELETE FROM ' . $this->reactions_table . '
 				WHERE post_id = ' . (int) $post_id . '
 					AND user_id = ' . $user_id;
