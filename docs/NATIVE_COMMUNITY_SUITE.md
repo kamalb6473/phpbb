@@ -116,3 +116,10 @@ To close the largest practical gaps without destabilizing phpBB's forum-first st
 6. **Platform integrations:** documented REST endpoints/webhooks, SSO adapters, import/export, and theme tooling.
 
 The target should be **capability parity where it benefits phpBB users**, not a one-for-one clone of Invision's plan packaging or proprietary UX. Preserve phpBB's open-source, self-hosted, forum-native architecture and make optional verticals independently configurable.
+
+
+## Enterprise parity programme
+
+The complete target is now tracked in [INVISION_ENTERPRISE_PARITY.md](INVISION_ENTERPRISE_PARITY.md). It maps Invision Community's Enterprise package and inherited lower-tier capabilities to native phpBB acceptance criteria, current branch status, and phased delivery.
+
+Enterprise parity includes more than the fourteen existing service foundations: Q&A/best answers, topic summaries, page and theme builders, courses, quests, live webinars, monetization, APIs/webhooks/GraphQL, SSO, enhanced analytics, trending and expert discovery, AI moderation/tagging adapters, topic assignments, and enterprise operations tooling. The parity document deliberately distinguishes self-hosted software capabilities from human/vendor services such as managed support, consulting, and SLAs.
