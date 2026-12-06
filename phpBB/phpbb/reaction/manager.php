@@ -77,22 +77,31 @@ class manager
 
 		$this->assert_post_readable($post_id);
 
-		// Delete then insert keeps the behavior portable across supported DBAL
-		// drivers without relying on vendor-specific upsert syntax.
-		$sql = 'DELETE FROM ' . $this->reactions_table . '
-			WHERE post_id = ' . (int) $post_id . '
-				AND user_id = ' . $user_id;
-		$this->db->sql_query($sql);
+		// Keep replacement atomic and portable across supported DBAL drivers.
+		$this->db->sql_transaction('begin');
+		try
+		{
+			$sql = 'DELETE FROM ' . $this->reactions_table . '
+				WHERE post_id = ' . (int) $post_id . '
+					AND user_id = ' . $user_id;
+			$this->db->sql_query($sql);
 
-		$sql_ary = [
-			'post_id' => $post_id,
-			'user_id' => $user_id,
-			'reaction' => $reaction,
-			'reaction_time' => time(),
-		];
-		$sql = 'INSERT INTO ' . $this->reactions_table . ' ' .
-			$this->db->sql_build_array('INSERT', $sql_ary);
-		$this->db->sql_query($sql);
+			$sql_ary = [
+				'post_id' => $post_id,
+				'user_id' => $user_id,
+				'reaction' => $reaction,
+				'reaction_time' => time(),
+			];
+			$sql = 'INSERT INTO ' . $this->reactions_table . ' ' .
+				$this->db->sql_build_array('INSERT', $sql_ary);
+			$this->db->sql_query($sql);
+			$this->db->sql_transaction('commit');
+		}
+		catch (\\Throwable $exception)
+		{
+			$this->db->sql_transaction('rollback');
+			throw $exception;
+		}
 	}
 
 	/**
