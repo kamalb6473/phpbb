@@ -30,7 +30,7 @@ imports:
     - { resource: services_php.yml }
     - { resource: services_posting.yml }
     - { resource: services_profilefield.yml }
-    - { resource: services_report.yml }
+    - { resource: services_report.yml }\n    - { resource: services_reaction.yml }
     - { resource: services_routing.yml }
     - { resource: services_search.yml }
     - { resource: services_storage.yml }
