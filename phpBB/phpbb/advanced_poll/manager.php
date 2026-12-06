@@ -254,6 +254,19 @@ class manager
 		{
 			throw new \RuntimeException('Voter identities are hidden for this poll.');
 		}
+		if ($option_id < 1)
+		{
+			throw new \InvalidArgumentException('Invalid poll option ID.');
+		}
+		$sql = 'SELECT option_id FROM ' . $this->options_table . '
+			WHERE poll_id = ' . (int) $poll_id . ' AND option_id = ' . (int) $option_id;
+		$result = $this->db->sql_query($sql);
+		$option_exists = (bool) $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$option_exists)
+		{
+			throw new \InvalidArgumentException('The selected option does not belong to this poll.');
+		}
 		$sql = 'SELECT user_id FROM ' . $this->votes_table . '
 			WHERE poll_id = ' . (int) $poll_id . ' AND option_id = ' . (int) $option_id;
 		$result = $this->db->sql_query($sql);
