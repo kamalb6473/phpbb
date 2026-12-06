@@ -96,6 +96,16 @@ class manager
 		$this->db->sql_transaction('begin');
 		try
 		{
+			// The unique topic key remains the final safeguard against concurrent creates.
+			$sql = 'SELECT poll_id FROM ' . $this->polls_table . ' WHERE topic_id = ' . (int) $topic_id;
+			$result = $this->db->sql_query($sql);
+			$existing_poll = $this->db->sql_fetchrow($result);
+			$this->db->sql_freeresult($result);
+			if ($existing_poll)
+			{
+				throw new \\RuntimeException('This topic already has a poll.');
+			}
+
 			$poll_data = [
 				'topic_id' => $topic_id,
 				'creator_id' => $user_id,
