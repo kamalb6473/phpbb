@@ -64,7 +64,7 @@ A feature is not complete merely because its table or route exists. It must incl
 
 ## Current status
 
-Eleven native core service foundations are committed on `feature/native-community-suite`:
+Fourteen native core service foundations are committed on `feature/native-community-suite`:
 
 - **Reactions:** reversible `post_reactions` migration, `u_react` permission, Symfony service, and manager operations to add/replace/remove a member's reaction and read per-post counts. Read ACL is checked before accessing a post.
 - **Topic tags:** reversible `topic_tags` migration, `u_tag_topics` permission, Symfony service, and manager operations to normalize and replace up to 10 tags, retrieve tags for a readable topic, and find readable topics by tag.
@@ -78,7 +78,7 @@ Eleven native core service foundations are committed on `feature/native-communit
 - **Community groups:** group creation, public/member/private metadata, open/approval/invite join policies, membership requests, owner approval, and owner-protected membership.
 - **CMS:** administrator-managed page records, unique URL slugs, draft/publish state, and revision snapshots.
 - **Calendar:** timezone-validated events, recurrence metadata, upcoming-event queries, and per-member RSVP records.
-- **Advanced polls:** native poll records attached to readable topics, multiple selections, configurable choice limits, optional closing times, revote policy, hidden/public voter identity policy, and aggregate results.
+- **Advanced polls:** native poll records attached to readable topics, multiple selections, configurable choice limits, optional closing times, revote policy, hidden/public voter identity policy, aggregate results, and forum-level `f_vote` enforcement when casting ballots.
 - **Rich editor foundation:** a core preview service using phpBB's configured s9e parser and renderer, preserving BBCode policy, custom BBCodes, censoring, URL filtering, mentions, and per-user rendering settings.
 
 These are service/data-layer foundations, not complete end-user features. Automatic achievement criteria evaluation, reputation reversal/moderation workflows, activity-event producers, richer profile privacy settings, download delivery accounting, multi-question poll forms and poll UI, full editor toolbar/client-side composition, draft autosave, recurrence expansion and event reminders, CMS content sanitization and page layout blocks, controllers/routes, forms and CSRF integration, language strings, Twig UI, ACP configuration, automated tests, and runtime migration verification remain outstanding. Continue to treat every item as incomplete until its full acceptance criteria are met.
