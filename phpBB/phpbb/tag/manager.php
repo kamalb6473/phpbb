@@ -57,12 +57,12 @@ class manager
 		$user_id = (int) $this->user->data['user_id'];
 		if ($user_id <= 1 || !$this->auth->acl_get('u_tag_topics'))
 		{
-			throw new \\RuntimeException('You are not allowed to tag topics.');
+			throw new \RuntimeException('You are not allowed to tag topics.');
 		}
 		$forum_id = $this->assert_topic_readable($topic_id);
 		if (!$this->auth->acl_get('f_post', $forum_id))
 		{
-			throw new \\RuntimeException('You are not allowed to change tags in this forum.');
+			throw new \RuntimeException('You are not allowed to change tags in this forum.');
 		}
 
 		$normalized = [];
@@ -83,7 +83,7 @@ class manager
 		}
 		if (count($normalized) > 10)
 		{
-			throw new \\InvalidArgumentException('A topic may have no more than 10 tags.');
+			throw new \InvalidArgumentException('A topic may have no more than 10 tags.');
 		}
 
 		$this->db->sql_transaction('begin');
@@ -102,7 +102,7 @@ class manager
 			}
 			$this->db->sql_transaction('commit');
 		}
-		catch (\\Throwable $exception)
+		catch (\Throwable $exception)
 		{
 			$this->db->sql_transaction('rollback');
 			throw $exception;
@@ -169,7 +169,7 @@ class manager
 	{
 		if ($topic_id < 1)
 		{
-			throw new \\InvalidArgumentException('Invalid topic ID.');
+			throw new \InvalidArgumentException('Invalid topic ID.');
 		}
 		$sql = 'SELECT forum_id FROM ' . $this->topics_table . ' WHERE topic_id = ' . (int) $topic_id;
 		$result = $this->db->sql_query($sql);
@@ -177,7 +177,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$row || !$this->auth->acl_get('f_read', (int) $row['forum_id']))
 		{
-			throw new \\RuntimeException('Topic not found or not readable.');
+			throw new \RuntimeException('Topic not found or not readable.');
 		}
 		return (int) $row['forum_id'];
 	}
