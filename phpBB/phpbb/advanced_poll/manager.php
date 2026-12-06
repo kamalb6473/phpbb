@@ -1,0 +1,285 @@
+<?php
+/**
+ *
+ * This file is part of the phpBB Forum Software package.
+ *
+ * @copyright (c) phpBB Limited <https://www.phpbb.com>
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ */
+
+namespace phpbb\\advanced_poll;
+
+use phpbb\\auth\\auth;
+use phpbb\\db\\driver\\driver_interface;
+use phpbb\\user;
+
+/**
+ * Manages enhanced single-question polls attached to existing topics.
+ *
+ * Core topic/forum ACL remains authoritative. Voter identities are only
+ * returned when the poll creator selected public voter visibility.
+ */
+class manager
+{
+	protected $db;
+	protected $auth;
+	protected $user;
+	protected $topics_table;
+	protected $polls_table;
+	protected $options_table;
+	protected $votes_table;
+
+	public function __construct(driver_interface $db, auth $auth, user $user, string $table_prefix)
+	{
+		$this->db = $db;
+		$this->auth = $auth;
+		$this->user = $user;
+		$this->topics_table = $table_prefix . 'topics';
+		$this->polls_table = $table_prefix . 'advanced_polls';
+		$this->options_table = $table_prefix . 'advanced_poll_options';
+		$this->votes_table = $table_prefix . 'advanced_poll_votes';
+	}
+
+	/**
+	 * Create a poll for an existing readable topic.
+	 *
+	 * @param string[] $options
+	 * @return int New poll ID
+	 */
+	public function create(int $topic_id, string $title, array $options, int $max_choices = 1, int $closes_at = 0, bool $public_voters = false, bool $allow_vote_change = false): int
+	{
+		$user_id = (int) $this->user->data['user_id'];
+		if ($user_id <= 1 || !$this->auth->acl_get('u_create_advanced_poll'))
+		{
+			throw new \\RuntimeException('You are not allowed to create polls.');
+		}
+		$forum_id = $this->assert_topic_readable($topic_id);
+		if (!$this->auth->acl_get('f_poll', $forum_id) || !$this->auth->acl_get('f_post', $forum_id))
+		{
+			throw new \\RuntimeException('You are not allowed to create a poll in this forum.');
+		}
+
+		$title = trim($title);
+		if ($title === '' || mb_strlen($title, 'UTF-8') > 255)
+		{
+			throw new \\InvalidArgumentException('Poll title must contain 1–255 characters.');
+		}
+		$clean_options = [];
+		foreach ($options as $option)
+		{
+			if (!is_string($option))
+			{
+				continue;
+			}
+			$option = trim($option);
+			if ($option !== '')
+			{
+				$clean_options[$option] = $option;
+			}
+		}
+		$clean_options = array_values($clean_options);
+		if (count($clean_options) < 2 || count($clean_options) > 20)
+		{
+			throw new \\InvalidArgumentException('A poll requires between 2 and 20 distinct options.');
+		}
+		$max_choices = max(1, min(count($clean_options), $max_choices));
+		if ($closes_at !== 0 && $closes_at <= time())
+		{
+			throw new \\InvalidArgumentException('Poll closing time must be in the future.');
+		}
+
+		$this->db->sql_transaction('begin');
+		try
+		{
+			$poll_data = [
+				'topic_id' => $topic_id,
+				'creator_id' => $user_id,
+				'poll_title' => $title,
+				'max_choices' => $max_choices,
+				'voter_visibility' => $public_voters ? 'public' : 'hidden',
+				'allow_vote_change' => $allow_vote_change ? 1 : 0,
+				'closes_at' => $closes_at,
+				'created_at' => time(),
+			];
+			$this->db->sql_query('INSERT INTO ' . $this->polls_table . ' ' . $this->db->sql_build_array('INSERT', $poll_data));
+			$poll_id = (int) $this->db->sql_nextid();
+			foreach ($clean_options as $order => $option)
+			{
+				$data = ['poll_id' => $poll_id, 'option_text' => mb_substr($option, 0, 255, 'UTF-8'), 'display_order' => $order];
+				$this->db->sql_query('INSERT INTO ' . $this->options_table . ' ' . $this->db->sql_build_array('INSERT', $data));
+			}
+			$this->db->sql_transaction('commit');
+			return $poll_id;
+		}
+		catch (\\Throwable $exception)
+		{
+			$this->db->sql_transaction('rollback');
+			throw $exception;
+		}
+	}
+
+	/**
+	 * Cast or replace a member's selections.
+	 *
+	 * @param int[] $option_ids
+	 */
+	public function vote(int $poll_id, array $option_ids): void
+	{
+		$user_id = (int) $this->user->data['user_id'];
+		if ($user_id <= 1)
+		{
+			throw new \\RuntimeException('You must be logged in to vote.');
+		}
+		$poll = $this->get_poll($poll_id);
+		$this->assert_topic_readable((int) $poll['topic_id']);
+		if ((int) $poll['closes_at'] !== 0 && (int) $poll['closes_at'] <= time())
+		{
+			throw new \\RuntimeException('This poll is closed.');
+		}
+		$option_ids = array_values(array_unique(array_filter(array_map('intval', $option_ids), static function ($id) { return $id > 0; })));
+		if (!$option_ids || count($option_ids) > (int) $poll['max_choices'])
+		{
+			throw new \\InvalidArgumentException('Select between one and the permitted maximum number of options.');
+		}
+
+		$valid_ids = [];
+		$sql = 'SELECT option_id FROM ' . $this->options_table . '
+			WHERE poll_id = ' . (int) $poll_id . '
+				AND ' . $this->db->sql_in_set('option_id', $option_ids);
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$valid_ids[] = (int) $row['option_id'];
+		}
+		$this->db->sql_freeresult($result);
+		if (count($valid_ids) !== count($option_ids))
+		{
+			throw new \\InvalidArgumentException('One or more selected options do not belong to this poll.');
+		}
+
+		$sql = 'SELECT COUNT(*) AS vote_count FROM ' . $this->votes_table . '
+			WHERE poll_id = ' . (int) $poll_id . ' AND user_id = ' . $user_id;
+		$result = $this->db->sql_query($sql);
+		$existing = (int) $this->db->sql_fetchfield('vote_count');
+		$this->db->sql_freeresult($result);
+		if ($existing && !(bool) $poll['allow_vote_change'])
+		{
+			throw new \\RuntimeException('You have already voted and vote changes are disabled.');
+		}
+
+		$this->db->sql_transaction('begin');
+		try
+		{
+			$this->db->sql_query('DELETE FROM ' . $this->votes_table . ' WHERE poll_id = ' . (int) $poll_id . ' AND user_id = ' . $user_id);
+			foreach ($valid_ids as $option_id)
+			{
+				$data = ['poll_id' => $poll_id, 'option_id' => $option_id, 'user_id' => $user_id, 'voted_at' => time()];
+				$this->db->sql_query('INSERT INTO ' . $this->votes_table . ' ' . $this->db->sql_build_array('INSERT', $data));
+			}
+			$this->db->sql_transaction('commit');
+		}
+		catch (\\Throwable $exception)
+		{
+			$this->db->sql_transaction('rollback');
+			throw $exception;
+		}
+	}
+
+	/**
+	 * Get poll options, counts and the current member's selections.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function get_results(int $poll_id): array
+	{
+		$poll = $this->get_poll($poll_id);
+		$this->assert_topic_readable((int) $poll['topic_id']);
+		$poll['options'] = [];
+		$sql = 'SELECT o.option_id, o.option_text, COUNT(v.user_id) AS vote_count
+			FROM ' . $this->options_table . ' o
+			LEFT JOIN ' . $this->votes_table . ' v ON v.option_id = o.option_id AND v.poll_id = o.poll_id
+			WHERE o.poll_id = ' . (int) $poll_id . '
+			GROUP BY o.option_id, o.option_text, o.display_order
+			ORDER BY o.display_order ASC';
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$poll['options'][] = [
+				'option_id' => (int) $row['option_id'],
+				'option_text' => $row['option_text'],
+				'vote_count' => (int) $row['vote_count'],
+			];
+		}
+		$this->db->sql_freeresult($result);
+		$poll['my_votes'] = [];
+		$user_id = (int) $this->user->data['user_id'];
+		if ($user_id > 1)
+		{
+			$sql = 'SELECT option_id FROM ' . $this->votes_table . ' WHERE poll_id = ' . (int) $poll_id . ' AND user_id = ' . $user_id;
+			$result = $this->db->sql_query($sql);
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$poll['my_votes'][] = (int) $row['option_id'];
+			}
+			$this->db->sql_freeresult($result);
+		}
+		$poll['total_votes'] = array_sum(array_column($poll['options'], 'vote_count'));
+		return $poll;
+	}
+
+	/**
+	 * Return public voter IDs only when explicitly enabled by the poll creator.
+	 *
+	 * @return int[]
+	 */
+	public function get_public_voters(int $poll_id, int $option_id): array
+	{
+		$poll = $this->get_poll($poll_id);
+		$this->assert_topic_readable((int) $poll['topic_id']);
+		if ($poll['voter_visibility'] !== 'public')
+		{
+			throw new \\RuntimeException('Voter identities are hidden for this poll.');
+		}
+		$sql = 'SELECT user_id FROM ' . $this->votes_table . '
+			WHERE poll_id = ' . (int) $poll_id . ' AND option_id = ' . (int) $option_id;
+		$result = $this->db->sql_query($sql);
+		$user_ids = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$user_ids[] = (int) $row['user_id'];
+		}
+		$this->db->sql_freeresult($result);
+		return $user_ids;
+	}
+
+	protected function get_poll(int $poll_id): array
+	{
+		if ($poll_id < 1)
+		{
+			throw new \\InvalidArgumentException('Invalid poll ID.');
+		}
+		$sql = 'SELECT * FROM ' . $this->polls_table . ' WHERE poll_id = ' . (int) $poll_id;
+		$result = $this->db->sql_query($sql);
+		$poll = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$poll)
+		{
+			throw new \\RuntimeException('Poll not found.');
+		}
+		return $poll;
+	}
+
+	protected function assert_topic_readable(int $topic_id): int
+	{
+		$sql = 'SELECT forum_id FROM ' . $this->topics_table . ' WHERE topic_id = ' . (int) $topic_id;
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$row || !$this->auth->acl_get('f_read', (int) $row['forum_id']))
+		{
+			throw new \\RuntimeException('Topic not found or not readable.');
+		}
+		return (int) $row['forum_id'];
+	}
+}
