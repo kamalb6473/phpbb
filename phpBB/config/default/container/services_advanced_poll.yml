@@ -1,6 +1,6 @@
 services:
     advanced_poll.manager:
-        class: phpbb\\advanced_poll\\manager
+        class: phpbb\advanced_poll\manager
         arguments:
             - '@dbal.conn'
             - '@auth'
