@@ -74,7 +74,9 @@ class native_community_suite extends migration
 						'created_at' => ['TIMESTAMP', 0],
 					],
 					'PRIMARY_KEY' => 'poll_id',
-					'UNIQUE' => ['topic_id'],
+					'KEYS' => [
+						'topic_id' => ['UNIQUE', 'topic_id'],
+					],
 				],
 				$this->table_prefix . 'advanced_poll_options' => [
 					'COLUMNS' => [
