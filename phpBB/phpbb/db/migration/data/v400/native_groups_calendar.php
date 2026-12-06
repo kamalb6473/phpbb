@@ -66,14 +66,17 @@ class native_groups_calendar extends migration
 					'COLUMNS' => [
 						'event_id' => ['UINT', null, 'auto_increment'],
 						'owner_id' => ['ULINT', 0],
+						'user_id' => ['ULINT', 0],
 						'group_id' => ['UINT', 0],
 						'title' => ['VCHAR:255', ''],
 						'description' => ['MTEXT_UNI', ''],
 						'starts_at' => ['TIMESTAMP', 0],
 						'ends_at' => ['TIMESTAMP', 0],
 						'timezone' => ['VCHAR:64', 'UTC'],
+						'recurrence' => ['VCHAR:12', 'none'],
+						'repeat_until' => ['TIMESTAMP', 0],
 						'visibility' => ['VCHAR:12', 'public'],
-						'event_status' => ['VCHAR:12', 'active'],
+						'event_status' => ['VCHAR:12', 'published'],
 						'created_at' => ['TIMESTAMP', 0],
 					],
 					'PRIMARY_KEY' => 'event_id',
@@ -117,6 +120,7 @@ class native_groups_calendar extends migration
 		return [
 			['permission.add', ['u_create_group', true]],
 			['permission.add', ['u_create_event', true]],
+			['permission.add', ['u_view_calendar', true]],
 			['if', [
 				['permission.role_exists', ['ROLE_USER_FULL']],
 				['permission.permission_set', ['ROLE_USER_FULL', 'u_create_group']],
@@ -124,6 +128,7 @@ class native_groups_calendar extends migration
 			['if', [
 				['permission.role_exists', ['ROLE_USER_FULL']],
 				['permission.permission_set', ['ROLE_USER_FULL', 'u_create_event']],
+				['permission.permission_set', ['ROLE_USER_FULL', 'u_view_calendar']],
 			]],
 			['if', [
 				['permission.role_exists', ['ROLE_USER_STANDARD']],
@@ -132,6 +137,7 @@ class native_groups_calendar extends migration
 			['if', [
 				['permission.role_exists', ['ROLE_USER_STANDARD']],
 				['permission.permission_set', ['ROLE_USER_STANDARD', 'u_create_event']],
+				['permission.permission_set', ['ROLE_USER_STANDARD', 'u_view_calendar']],
 			]],
 		];
 	}
@@ -141,6 +147,7 @@ class native_groups_calendar extends migration
 		return [
 			['permission.remove', ['u_create_group']],
 			['permission.remove', ['u_create_event']],
+			['permission.remove', ['u_view_calendar']],
 		];
 	}
 }
