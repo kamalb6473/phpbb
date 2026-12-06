@@ -1,6 +1,6 @@
 services:
     editor.manager:
-        class: phpbb\\editor\\manager
+        class: phpbb\editor\manager
         arguments:
             - '@text_formatter.s9e.parser'
             - '@text_formatter.s9e.renderer'
