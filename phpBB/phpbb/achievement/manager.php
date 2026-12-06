@@ -58,7 +58,7 @@ class manager
 			!preg_match('/^[A-Z0-9_]{1,100}$/', $description_key) ||
 			$points < 0 || $points > 1000)
 		{
-			throw new \\InvalidArgumentException('Invalid achievement definition.');
+			throw new \InvalidArgumentException('Invalid achievement definition.');
 		}
 		$icon = mb_substr(trim($icon), 0, 100, 'UTF-8');
 		$sql_ary = [
@@ -80,7 +80,7 @@ class manager
 		$this->assert_admin();
 		if ($target_user_id <= 1)
 		{
-			throw new \\InvalidArgumentException('Invalid target member.');
+			throw new \InvalidArgumentException('Invalid target member.');
 		}
 		$sql = 'SELECT achievement_id FROM ' . $this->definitions_table . '
 			WHERE achievement_id = \'' . $this->db->sql_escape($achievement_id) . '\' AND enabled = 1
@@ -89,7 +89,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$definition)
 		{
-			throw new \\InvalidArgumentException('Achievement is unavailable.');
+			throw new \InvalidArgumentException('Achievement is unavailable.');
 		}
 		$sql_ary = [
 			'user_id' => $target_user_id,
@@ -130,7 +130,7 @@ class manager
 	{
 		if (!$this->auth->acl_get('a_manage_achievements'))
 		{
-			throw new \\RuntimeException('You are not allowed to manage achievements.');
+			throw new \RuntimeException('You are not allowed to manage achievements.');
 		}
 	}
 }
