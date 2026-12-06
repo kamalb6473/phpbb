@@ -59,7 +59,7 @@ class native_community_suite extends migration
 						'reason' => ['VCHAR:255', ''],
 						'entry_time' => ['TIMESTAMP', 0],
 					],
-					'PRIMARY_KEY' => ['user_id', 'actor_id', 'source_type', 'source_id'],
+					'PRIMARY_KEY' => ['user_id', 'source_type', 'source_id'],
 				],
 				$this->table_prefix . 'advanced_polls' => [
 					'COLUMNS' => [
