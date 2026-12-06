@@ -103,7 +103,7 @@ class manager
 			$this->db->sql_freeresult($result);
 			if ($existing_poll)
 			{
-				throw new \\RuntimeException('This topic already has a poll.');
+				throw new \RuntimeException('This topic already has a poll.');
 			}
 
 			$poll_data = [
