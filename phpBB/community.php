@@ -122,8 +122,8 @@ else if ($mode === 'view')
 	$template->assign_vars([
 		'S_VIEW_GROUP' => true,
 		'GROUP_ID' => (int) $group['group_id'],
-		'GROUP_NAME' => $group['group_name'],
-		'GROUP_DESCRIPTION' => generate_text_for_display($group['description'], '', '', 0),
+		'GROUP_NAME' => utf8_htmlspecialchars($group['group_name']),
+		'GROUP_DESCRIPTION' => nl2br(utf8_htmlspecialchars($group['description'])),
 		'GROUP_VISIBILITY' => $user->lang('COMMUNITY_VISIBILITY_' . strtoupper($group['visibility'])),
 		'GROUP_JOIN_POLICY' => $user->lang('COMMUNITY_JOIN_' . strtoupper($group['join_policy'])),
 		'GROUP_MEMBER_COUNT' => (int) $group['member_count'],
@@ -137,7 +137,7 @@ else if ($mode === 'view')
 	foreach ($community_manager->get_members($group_id, 'active', 100) as $member)
 	{
 		$template->assign_block_vars('group_member', [
-			'USERNAME' => $member['username'],
+			'USERNAME' => utf8_htmlspecialchars($member['username']),
 			'USER_COLOUR' => $member['user_colour'],
 			'ROLE' => $user->lang('COMMUNITY_ROLE_' . strtoupper($member['member_role'])),
 			'USER_ID' => (int) $member['user_id'],
@@ -165,8 +165,8 @@ else
 	{
 		$template->assign_block_vars('community_group', [
 			'GROUP_ID' => (int) $group['group_id'],
-			'GROUP_NAME' => $group['group_name'],
-			'GROUP_DESCRIPTION' => $group['description'],
+			'GROUP_NAME' => utf8_htmlspecialchars($group['group_name']),
+			'GROUP_DESCRIPTION' => utf8_htmlspecialchars($group['description']),
 			'MEMBER_COUNT' => (int) $group['member_count'],
 			'VISIBILITY' => $user->lang('COMMUNITY_VISIBILITY_' . strtoupper($group['visibility'])),
 			'JOIN_POLICY' => $user->lang('COMMUNITY_JOIN_' . strtoupper($group['join_policy'])),
