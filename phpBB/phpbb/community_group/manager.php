@@ -226,12 +226,14 @@ class manager
 
 	public function update_member_role(int $group_id, int $member_id, string $role): void
 	{
-		if (!in_array($role, ['member', 'moderator'], true) || !$this->can_moderate($group_id))
+		$actor_membership = $this->get_membership($group_id);
+		if (!in_array($role, ['member', 'moderator'], true) || !$this->auth->acl_get('a_')
+			&& (empty($actor_membership) || $actor_membership['member_role'] !== 'owner' || $actor_membership['membership_status'] !== 'active'))
 		{
-			throw new \\RuntimeException('You cannot change this member role.');
+			throw new \\RuntimeException('Only the group owner or an administrator can assign moderator roles.');
 		}
 		$target = $this->get_membership($group_id, $member_id);
-		if (!$target || $target['member_role'] === 'owner' || $member_id === (int) $this->user->data['user_id'] && !$this->auth->acl_get('a_'))
+		if (!$target || $target['member_role'] === 'owner' || $member_id === (int) $this->user->data['user_id'])
 		{
 			throw new \\RuntimeException('The selected member role cannot be changed.');
 		}
@@ -245,10 +247,12 @@ class manager
 		{
 			throw new \\RuntimeException('You cannot remove members from this group.');
 		}
+		$actor_membership = $this->get_membership($group_id);
 		$target = $this->get_membership($group_id, $member_id);
-		if (!$target || $target['member_role'] === 'owner')
+		if (!$target || $target['member_role'] === 'owner'
+			|| $target['member_role'] === 'moderator' && !$this->auth->acl_get('a_') && ($actor_membership['member_role'] ?? '') !== 'owner')
 		{
-			throw new \\RuntimeException('The group owner cannot be removed.');
+			throw new \\RuntimeException('You cannot remove this member.');
 		}
 		$this->db->sql_query('DELETE FROM ' . $this->members_table . ' WHERE group_id = ' . (int) $group_id . ' AND user_id = ' . (int) $member_id);
 	}
