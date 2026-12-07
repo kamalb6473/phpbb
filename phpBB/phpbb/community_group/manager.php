@@ -231,7 +231,7 @@ class manager
 			throw new \RuntimeException('Only the group owner or an administrator can assign moderator roles.');
 		}
 		$target = $this->get_membership($group_id, $member_id);
-		if (!$target || $target['member_role'] === 'owner' || $member_id === (int) $this->user->data['user_id'])
+		if (!$target || $target['membership_status'] !== 'active' || $target['member_role'] === 'owner' || $member_id === (int) $this->user->data['user_id'])
 		{
 			throw new \RuntimeException('The selected member role cannot be changed.');
 		}
