@@ -102,7 +102,7 @@ class manager
 	 */
 	public function record_for_post(int $post_id, int $topic_id, int $points, string $reason): void
 	{
-		if ($post_id < 1 || $topic_id < 1)
+		if ($post_id < 1 || $topic_id < 1 || !in_array($points, [-1, 1], true))
 		{
 			throw new \InvalidArgumentException('Invalid post.');
 		}
