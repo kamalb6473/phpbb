@@ -24,6 +24,7 @@ class manager
 	protected $user;
 	protected $entries_table;
 	protected $comments_table;
+	protected $users_table;
 
 	public function __construct(driver_interface $db, auth $auth, user $user, string $prefix)
 	{
@@ -32,6 +33,7 @@ class manager
 		$this->user = $user;
 		$this->entries_table = $prefix . 'blog_entries';
 		$this->comments_table = $prefix . 'blog_comments';
+		$this->users_table = $prefix . 'users';
 	}
 
 	public function save(int $entry_id, string $title, string $body, string $visibility = 'private', bool $publish = false): int
@@ -109,9 +111,12 @@ class manager
 			$where .= ' AND user_id = ' . (int) $author_id;
 		}
 
-		$sql = 'SELECT * FROM ' . $this->entries_table . '
-			WHERE ' . $where . '
-			ORDER BY updated_at DESC, entry_id DESC';
+		$sql = 'SELECT e.*, u.username, u.user_colour
+			FROM ' . $this->entries_table . ' e
+			LEFT JOIN ' . $this->users_table . ' u
+				ON u.user_id = e.user_id
+			WHERE ' . str_replace(['entry_status', 'visibility', 'user_id'], ['e.entry_status', 'e.visibility', 'e.user_id'], $where) . '
+			ORDER BY e.updated_at DESC, e.entry_id DESC';
 		$result = $this->db->sql_query_limit($sql, $limit, $start);
 		$entries = [];
 		while ($row = $this->db->sql_fetchrow($result))
@@ -125,7 +130,9 @@ class manager
 
 	public function get_entry(int $entry_id): ?array
 	{
-		$sql = 'SELECT * FROM ' . $this->entries_table . ' WHERE entry_id = ' . (int) $entry_id;
+		$sql = 'SELECT e.*, u.username, u.user_colour FROM ' . $this->entries_table . ' e
+			LEFT JOIN ' . $this->users_table . ' u ON u.user_id = e.user_id
+			WHERE e.entry_id = ' . (int) $entry_id;
 		$result = $this->db->sql_query($sql);
 		$row = $this->db->sql_fetchrow($result);
 		$this->db->sql_freeresult($result);
