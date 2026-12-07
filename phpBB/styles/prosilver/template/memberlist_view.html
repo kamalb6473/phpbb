@@ -112,6 +112,28 @@
 </div>
 <!-- EVENT memberlist_view_contact_after -->
 
+<!-- IF S_ACHIEVEMENTS -->
+<div class="panel bg1">
+	<div class="inner">
+		<h3>{L_ACHIEVEMENTS}</h3>
+		<ul class="achievement-list">
+			<!-- BEGIN achievements -->
+			<li class="achievement-item">
+				<strong>{achievements.TITLE}</strong>
+				<!-- IF achievements.DESCRIPTION --><p>{achievements.DESCRIPTION}</p><!-- ENDIF -->
+				<div class="achievement-meta">
+					<!-- IF achievements.ICON --><span class="achievement-icon">{achievements.ICON}</span><!-- ENDIF -->
+					<span>{L_ACHIEVEMENT_POINTS}: {achievements.POINTS}</span>
+					<small>{L_ACHIEVEMENT_AWARDED}: {achievements.AWARDED_TIME}</small>
+				</div>
+			</li>
+			<!-- END achievements -->
+		</ul>
+	</div>
+</div>
+<!-- ENDIF -->
+
+
 <div class="panel bg1">
 	<div class="inner">
 		<h3>{L_REPUTATION}</h3>
