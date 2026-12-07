@@ -13,7 +13,7 @@
 
 class phpbb_dbal_native_community_suite_schema_test extends phpbb_database_test_case
 {
-	/** @var \\phpbb\\db\\tools\\tools_interface */
+	/** @var \phpbb\db\tools\tools_interface */
 	protected $db_tools;
 
 	/** @var string */
@@ -26,7 +26,7 @@ class phpbb_dbal_native_community_suite_schema_test extends phpbb_database_test_
 		parent::setUp();
 
 		$this->table_prefix = $table_prefix;
-		$factory = new \\phpbb\\db\\tools\\factory();
+		$factory = new \phpbb\db\tools\factory();
 		$this->db_tools = $factory->get($this->new_doctrine_dbal());
 		$this->db_tools->set_table_prefix($this->table_prefix);
 	}
