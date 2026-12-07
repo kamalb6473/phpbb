@@ -293,6 +293,54 @@ class manager
 		return $user_ids;
 	}
 
+
+	/**
+	 * Return public voter display details when voter visibility is enabled.
+	 *
+	 * @return array<int, array{user_id: int, username: string, user_colour: string}>
+	 */
+	public function get_public_voter_details(int $poll_id, int $option_id): array
+	{
+		$poll = $this->get_poll($poll_id);
+		$this->assert_topic_readable((int) $poll['topic_id']);
+		if ($poll['voter_visibility'] !== 'public')
+		{
+			throw new \\RuntimeException('Voter identities are hidden for this poll.');
+		}
+		if ($option_id < 1)
+		{
+			throw new \\InvalidArgumentException('Invalid poll option ID.');
+		}
+
+		$sql = 'SELECT option_id FROM ' . $this->options_table . '
+			WHERE poll_id = ' . (int) $poll_id . ' AND option_id = ' . (int) $option_id;
+		$result = $this->db->sql_query($sql);
+		$option_exists = (bool) $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$option_exists)
+		{
+			throw new \\InvalidArgumentException('The selected option does not belong to this poll.');
+		}
+
+		$sql = 'SELECT u.user_id, u.username, u.user_colour
+			FROM ' . USERS_TABLE . ' u
+			INNER JOIN ' . $this->votes_table . ' v ON v.user_id = u.user_id
+			WHERE v.poll_id = ' . (int) $poll_id . ' AND v.option_id = ' . (int) $option_id . '
+			ORDER BY u.username_clean ASC';
+		$result = $this->db->sql_query($sql);
+		$voters = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$voters[] = [
+				'user_id' => (int) $row['user_id'],
+				'username' => (string) $row['username'],
+				'user_colour' => (string) $row['user_colour'],
+			];
+		}
+		$this->db->sql_freeresult($result);
+		return $voters;
+	}
+
 	protected function get_poll(int $poll_id): array
 	{
 		if ($poll_id < 1)
