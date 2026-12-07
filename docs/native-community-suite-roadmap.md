@@ -161,3 +161,63 @@ Verification: source files and branch contents were reviewed through GitHub. PHP
 - Invitations, private-profile follow requests, club-specific forums/content, and deeper ACL integration are still outstanding.
 
 Verification: static source review only. No PHP lint, automated tests, migration run, or live browser/database test was performed.
+
+
+## 10. Identity, social login, and SSO integrations — expanded gap
+
+The branch inherits phpBB OAuth infrastructure, including Google, Facebook, and Twitter service implementations and UCP OAuth account-linking flows. Social login is therefore not wholly absent. The gaps are provider modernization, broader protocol coverage, complete administration, and security/lifecycle tests.
+
+- [ ] Audit registration/login and UCP account linking for every bundled provider: unlinking, duplicate identity handling, recovery, changed email, disabled provider accounts, and provider outages.
+- [ ] Verify Google OAuth/OIDC configuration and scopes; add Apple, Microsoft Entra ID, GitHub, and Discord providers where appropriate and supported by maintained libraries.
+- [ ] Add a generic OpenID Connect provider with issuer discovery, authorization-code flow, PKCE, nonce/state validation, JWKS rotation, strict redirect URI validation, and verified-email policy.
+- [ ] Add SAML 2.0 service-provider integration for enterprise identity providers such as Entra ID, Okta, and Keycloak, with signed assertions, audience/recipient validation, replay protection, metadata rotation, and explicit account-linking policy.
+- [ ] Add safe external identity linking for existing members. Never silently merge accounts solely on matching email unless verified-email assurance and local policy explicitly permit it.
+- [ ] Add ACP controls for provider enablement, credentials, scopes, button ordering, domain restrictions, group mapping, and registration policy.
+- [ ] Add optional SSO, logout/session policy, just-in-time provisioning, deprovisioning, and group/role synchronization.
+- [ ] Add authentication audit events, rate limits, token secrecy, secure secret storage, and provider contract tests.
+
+## 11. Attachments, object storage, and cloud integrations — expanded gap
+
+phpBB already has a storage abstraction and provider/adapter collections. The inspected branch currently registers the local storage adapter/provider in its storage service configuration. This is a foundation, not evidence that S3 or other cloud backends are implemented.
+
+- [ ] Audit attachments, avatars, backups, thumbnails, generated media, and suite downloads; identify every path bypassing the storage service.
+- [ ] Implement an Amazon S3 adapter/provider using a maintained AWS SDK, with region, bucket, endpoint, credentials/role auth, path-style options, TLS, and least-privilege configuration.
+- [ ] Add tested S3-compatible configurations for Cloudflare R2, MinIO, Backblaze B2, and Wasabi. Document provider-specific limitations rather than promising universal compatibility.
+- [ ] Support stream upload/download, object metadata/existence, deletion, configurable private/public delivery, short-lived signed URLs, and optional CDN/custom-domain delivery.
+- [ ] Design multipart uploads, retry/backoff, checksum validation, idempotent writes, timeout handling, and incomplete-upload cleanup.
+- [ ] Add optional server-side encryption, bucket policy guidance, credential rotation, secret redaction, and storage health diagnostics.
+- [ ] Build a resumable local-to-cloud migration tool with dry-run, checksum/file-count verification, retry, failure reports, and safe cutover/rollback.
+- [ ] Preserve attachment ACL checks before redirects or signed URLs; private files must never become public due to bucket/CDN misconfiguration.
+- [ ] Add quotas, per-group limits, retention/orphan cleanup, observability, backup, and restore procedures.
+- [ ] Add adapter contract and integration tests for large files, interrupted uploads, missing objects, permission denial, and provider outages.
+
+## 12. Public publishing and blog completeness — clarified status
+
+The current blog manager supports owner-controlled drafts/publishing and public, members-only, and private visibility values. This is a service/data foundation, not a complete public blogging product.
+
+- [ ] Add public blog index and individual entry routes with profile/blog navigation, pagination, category/tag filtering, and canonical URLs.
+- [ ] Add member-facing create/edit/delete/publish/unpublish workflows, preview, draft management, and safe rich-content rendering through phpBB's formatter.
+- [ ] Enforce guest/member/owner visibility consistently in list, detail, search, activity feed, and API queries.
+- [ ] Add comment moderation, reporting, approval controls, edit/delete policy, rate limits, and notifications.
+- [ ] Add blog profile settings, author biography/cover, categories, tags, featured entries, RSS/Atom, sitemap/structured data, SEO metadata, and social-sharing metadata.
+- [ ] Add group/club blogs after club-level ACLs and content ownership are established.
+- [ ] Test guest/member/owner/moderator access, unpublished/private entries, direct URL access, and search/feed leakage.
+
+## 13. Updated delivery order for the next implementation cycles
+
+1. **Close current vertical slices:** finish public blogs, downloads, calendar/events, polls, and club workflows end-to-end (routes/controllers, forms, CSRF, ACL, templates, language, ACP/UCP, notifications, tests).
+2. **Storage integration:** implement S3 adapter/provider and adapter contract tests, then cloud migration and operational controls. This unlocks reliable gallery, downloads, and larger media workloads.
+3. **Authentication and identity:** audit existing OAuth account linking first; then implement modern OIDC provider support and Apple/Microsoft/GitHub/Discord adapters, followed by optional SAML and enterprise provisioning.
+4. **Publishing and discovery:** finish CMS blocks/page builder, articles/knowledge base, unified feeds, trending, and digest delivery.
+5. **Trust and operations:** unified moderation queues, warnings/appeals, topic assignments, audit, and analytics.
+6. **New verticals:** courses, quests, live topics/webinars, memberships, and digital commerce.
+7. **Polish and extensibility:** theme editor, REST API/webhooks, import/export, accessibility, performance, and multi-community operations.
+
+### Branch inspection — 2026-12-07
+
+Inspected branch head `41802a7579dd386d6c5c922b3b9cf34a52601ae2`.
+
+- Existing OAuth services include Google, Facebook, and Twitter; UCP OAuth account-linking infrastructure is present. Provider modernization and complete identity lifecycle tests remain open.
+- Existing storage abstraction exposes adapters/providers and local storage; the inspected service registration wires the local adapter/provider. No S3/R2/MinIO adapter was found in the inspected storage service configuration or adapter paths.
+- Blog manager supports draft/published states and public/member/private visibility at service level. Public blog routes, index/profile UI, feeds, SEO, and end-to-end tests remain open.
+- No PHP lint, PHPUnit, migration execution, browser workflow, or cloud-provider integration test was run during this roadmap audit.
