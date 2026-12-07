@@ -144,7 +144,7 @@ class manager
 			return [];
 		}
 		$membership = $this->get_membership($group_id, $viewer_id);
-		if ($group['visibility'] !== 'public' && !$membership && !$this->auth->acl_get('a_'))
+		if ($group['visibility'] !== 'public' && (!$membership || $membership['membership_status'] !== 'active') && !$this->auth->acl_get('a_'))
 		{
 			return [];
 		}
