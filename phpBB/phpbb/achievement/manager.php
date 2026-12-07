@@ -94,7 +94,13 @@ class manager
 	/**
 	 * Create an achievement definition. IDs are unique and duplicate definitions are rejected.
 	 */
-	public function define(string $achievement_id, string $title_key, string $description_key, string $icon, int $points = 0): void
+	public function define(
+		string $achievement_id,
+		string $title_key,
+		string $description_key,
+		string $icon,
+		int $points = 0
+	): void
 	{
 		$this->assert_admin();
 		$this->validate_definition($achievement_id, $title_key, $description_key, $icon, $points);
@@ -110,13 +116,20 @@ class manager
 			'points' => $points,
 			'enabled' => 1,
 		];
-		$this->db->sql_query('INSERT INTO ' . $this->definitions_table . ' ' . $this->db->sql_build_array('INSERT', $sql_ary));
+		$sql = 'INSERT INTO ' . $this->definitions_table . ' ' . $this->db->sql_build_array('INSERT', $sql_ary);
+		$this->db->sql_query($sql);
 	}
 
 	/**
 	 * Update the descriptive fields of an existing achievement.
 	 */
-	public function update_definition(string $achievement_id, string $title_key, string $description_key, string $icon, int $points): void
+	public function update_definition(
+		string $achievement_id,
+		string $title_key,
+		string $description_key,
+		string $icon,
+		int $points
+	): void
 	{
 		$this->assert_admin();
 		$this->validate_definition($achievement_id, $title_key, $description_key, $icon, $points);
@@ -263,7 +276,13 @@ class manager
 		return $exists;
 	}
 
-	protected function validate_definition(string $achievement_id, string $title_key, string $description_key, string $icon, int $points): void
+	protected function validate_definition(
+		string $achievement_id,
+		string $title_key,
+		string $description_key,
+		string $icon,
+		int $points
+	): void
 	{
 		if (!preg_match('/^[a-z][a-z0-9_]{0,39}$/', $achievement_id) ||
 			!preg_match('/^[A-Z0-9_]{1,100}$/', $title_key) ||
