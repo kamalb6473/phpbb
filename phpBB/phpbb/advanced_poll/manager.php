@@ -370,7 +370,7 @@ class manager
 		$this->assert_topic_readable((int) $poll['topic_id']);
 		if ($poll['voter_visibility'] !== 'public')
 		{
-			throw new \\RuntimeException('Voter identities are hidden for this poll.');
+			throw new \RuntimeException('Voter identities are hidden for this poll.');
 		}
 
 		$sql = 'SELECT v.option_id, u.user_id, u.username, u.user_colour
