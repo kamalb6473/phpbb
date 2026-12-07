@@ -23,7 +23,7 @@ class native_community_suite extends migration
 	public static function depends_on(): array
 	{
 		return [
-			'\\phpbb\\db\\migration\\data\\v400\\dev',
+			'\\phpbb\\db\\migration\\data\\v400\\native_reputation_achievements',
 		];
 	}
 
