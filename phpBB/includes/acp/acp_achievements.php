@@ -140,7 +140,8 @@ class acp_achievements
 			}
 			catch (\InvalidArgumentException | \RuntimeException $e)
 			{
-				trigger_error($this->lang->lang('ACHIEVEMENT_OPERATION_FAILED', $e->getMessage()) . adm_back_link($this->u_action), E_USER_WARNING);
+				$message = $this->lang->lang('ACHIEVEMENT_OPERATION_FAILED', $e->getMessage());
+				trigger_error($message . adm_back_link($this->u_action), E_USER_WARNING);
 			}
 		}
 
