@@ -15,6 +15,7 @@ namespace phpbb\achievement;
 
 use phpbb\db\driver\driver_interface;
 use phpbb\event\data;
+use phpbb\user;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
