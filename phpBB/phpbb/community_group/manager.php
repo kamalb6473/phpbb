@@ -113,7 +113,7 @@ class manager
 	{
 		if (!$this->can_moderate($group_id))
 		{
-			throw new \\RuntimeException('Only group moderators may approve members.');
+			throw new \RuntimeException('Only group moderators may approve members.');
 		}
 		$this->db->sql_query("UPDATE " . $this->members_table . " SET membership_status = 'active' WHERE group_id = " . (int) $group_id . " AND user_id = " . (int) $member_id . " AND membership_status = 'pending'");
 	}
