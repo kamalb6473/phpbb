@@ -133,7 +133,7 @@ class manager
 	public function get_counts(int $post_id): array
 	{
 		$this->assert_post_readable($post_id);
-		$counts = [];
+		$counts = array_fill_keys($this->allowed_reactions, 0);
 		$sql = 'SELECT reaction, COUNT(*) AS reaction_count
 			FROM ' . $this->reactions_table . '
 			WHERE post_id = ' . (int) $post_id . '
