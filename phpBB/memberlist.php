@@ -497,6 +497,8 @@ switch ($mode)
 			'REPUTATION_SCORE' => $reputation_score,
 			'FOLLOWER_COUNT' => $follow_counts['followers'],
 			'FOLLOWING_COUNT' => $follow_counts['following'],
+			'U_MEMBER_FOLLOWERS' => append_sid("{$phpbb_root_path}memberlist.$phpEx", 'mode=followers&u=' . $user_id),
+			'U_MEMBER_FOLLOWING' => append_sid("{$phpbb_root_path}memberlist.$phpEx", 'mode=following&u=' . $user_id),
 			'S_CAN_FOLLOW' => $can_follow,
 			'S_IS_FOLLOWING' => $is_following,
 			'U_FOLLOW_ACTION' => append_sid("{$phpbb_root_path}memberlist.$phpEx", 'mode=viewprofile&u=' . $user_id),
