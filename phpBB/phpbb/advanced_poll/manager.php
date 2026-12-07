@@ -29,6 +29,7 @@ class manager
 	protected $polls_table;
 	protected $options_table;
 	protected $votes_table;
+	protected $users_table;
 
 	public function __construct(driver_interface $db, auth $auth, user $user, string $table_prefix)
 	{
@@ -39,6 +40,7 @@ class manager
 		$this->polls_table = $table_prefix . 'advanced_polls';
 		$this->options_table = $table_prefix . 'advanced_poll_options';
 		$this->votes_table = $table_prefix . 'advanced_poll_votes';
+		$this->users_table = $table_prefix . 'users';
 	}
 
 	/**
@@ -323,7 +325,7 @@ class manager
 		}
 
 		$sql = 'SELECT u.user_id, u.username, u.user_colour
-			FROM ' . USERS_TABLE . ' u
+			FROM ' . $this->users_table . ' u
 			INNER JOIN ' . $this->votes_table . ' v ON v.user_id = u.user_id
 			WHERE v.poll_id = ' . (int) $poll_id . ' AND v.option_id = ' . (int) $option_id . '
 			ORDER BY u.username_clean ASC';
