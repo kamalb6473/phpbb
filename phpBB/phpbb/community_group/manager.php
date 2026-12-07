@@ -61,7 +61,7 @@ class manager
 	public function join(int $group_id): string
 	{
 		$user_id = (int) $this->user->data['user_id'];
-		if ($user_id <= 1 || $group_id < 1)
+		if ($user_id <= 1 || !in_array((int) $this->user->data['user_type'], [USER_NORMAL, USER_FOUNDER], true) || $group_id < 1)
 		{
 			throw new \RuntimeException('You must be logged in to join a group.');
 		}
