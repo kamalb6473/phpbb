@@ -156,6 +156,7 @@ class manager
 			FROM ' . $this->follows_table . ' f
 			INNER JOIN ' . $this->users_table . ' u ON u.user_id = f.' . $member_column . '
 			WHERE f.' . $relationship_column . ' = ' . (int) $profile_user_id . '
+				AND u.user_type IN (' . USER_NORMAL . ', ' . USER_FOUNDER . ')
 			ORDER BY f.followed_at DESC';
 		$result = $this->db->sql_query_limit($sql, $limit);
 		$members = [];
