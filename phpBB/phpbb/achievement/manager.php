@@ -11,11 +11,11 @@
  *
  */
 
-namespace phpbb\\achievement;
+namespace phpbb\achievement;
 
-use phpbb\\auth\\auth;
-use phpbb\\db\\driver\\driver_interface;
-use phpbb\\user;
+use phpbb\auth\auth;
+use phpbb\db\driver\driver_interface;
+use phpbb\user;
 
 /**
  * Stores achievement definitions and one-time awards.
@@ -100,7 +100,7 @@ class manager
 		$this->validate_definition($achievement_id, $title_key, $description_key, $icon, $points);
 		if ($this->definition_exists($achievement_id))
 		{
-			throw new \\InvalidArgumentException('An achievement with this ID already exists.');
+			throw new \InvalidArgumentException('An achievement with this ID already exists.');
 		}
 		$sql_ary = [
 			'achievement_id' => $achievement_id,
@@ -122,7 +122,7 @@ class manager
 		$this->validate_definition($achievement_id, $title_key, $description_key, $icon, $points);
 		if (!$this->definition_exists($achievement_id))
 		{
-			throw new \\InvalidArgumentException('Achievement does not exist.');
+			throw new \InvalidArgumentException('Achievement does not exist.');
 		}
 		$sql_ary = [
 			'title_key' => $title_key,
@@ -144,7 +144,7 @@ class manager
 		$this->assert_admin();
 		if (!$this->definition_exists($achievement_id))
 		{
-			throw new \\InvalidArgumentException('Achievement does not exist.');
+			throw new \InvalidArgumentException('Achievement does not exist.');
 		}
 		$this->db->sql_query('UPDATE ' . $this->definitions_table . '
 			SET enabled = ' . (int) $enabled . "
@@ -159,7 +159,7 @@ class manager
 		$this->assert_admin();
 		if (!$this->definition_exists($achievement_id))
 		{
-			throw new \\InvalidArgumentException('Achievement does not exist.');
+			throw new \InvalidArgumentException('Achievement does not exist.');
 		}
 		$sql = 'SELECT COUNT(user_id) AS award_count
 			FROM ' . $this->awards_table . "
@@ -169,7 +169,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if ($award_count > 0)
 		{
-			throw new \\RuntimeException('This achievement has existing awards. Disable it instead of deleting it.');
+			throw new \RuntimeException('This achievement has existing awards. Disable it instead of deleting it.');
 		}
 		$this->db->sql_query('DELETE FROM ' . $this->definitions_table . "
 			WHERE achievement_id = '" . $this->db->sql_escape($achievement_id) . "'");
@@ -183,7 +183,7 @@ class manager
 		$this->assert_admin();
 		if ($target_user_id <= 1)
 		{
-			throw new \\InvalidArgumentException('Invalid target member.');
+			throw new \InvalidArgumentException('Invalid target member.');
 		}
 
 		$sql = 'SELECT user_id FROM ' . $this->users_table . '
@@ -194,7 +194,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$target)
 		{
-			throw new \\InvalidArgumentException('The selected member does not exist or cannot receive achievements.');
+			throw new \InvalidArgumentException('The selected member does not exist or cannot receive achievements.');
 		}
 
 		$sql = 'SELECT achievement_id FROM ' . $this->definitions_table . "
@@ -204,7 +204,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$definition)
 		{
-			throw new \\InvalidArgumentException('Achievement is unavailable.');
+			throw new \InvalidArgumentException('Achievement is unavailable.');
 		}
 
 		$sql = 'SELECT user_id FROM ' . $this->awards_table . '
@@ -215,7 +215,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if ($existing_award)
 		{
-			throw new \\RuntimeException('This member already has this achievement.');
+			throw new \RuntimeException('This member already has this achievement.');
 		}
 
 		$sql_ary = [
@@ -271,7 +271,7 @@ class manager
 			!preg_match('/^[a-zA-Z0-9 _-]{0,100}$/', $icon) ||
 			$points < 0 || $points > 1000)
 		{
-			throw new \\InvalidArgumentException('Invalid achievement definition.');
+			throw new \InvalidArgumentException('Invalid achievement definition.');
 		}
 	}
 
@@ -279,7 +279,7 @@ class manager
 	{
 		if (!$this->auth->acl_get('a_manage_achievements'))
 		{
-			throw new \\RuntimeException('You are not allowed to manage achievements.');
+			throw new \RuntimeException('You are not allowed to manage achievements.');
 		}
 	}
 }
