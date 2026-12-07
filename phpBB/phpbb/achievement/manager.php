@@ -254,7 +254,7 @@ class manager
 		$sql = 'SELECT d.achievement_id, d.title_key, d.description_key, d.icon, d.points, a.awarded_time
 			FROM ' . $this->awards_table . ' a
 			JOIN ' . $this->definitions_table . ' d ON d.achievement_id = a.achievement_id
-			WHERE a.user_id = ' . (int) $user_id . ' AND d.enabled = 1
+			WHERE a.user_id = ' . (int) $user_id . '
 			ORDER BY a.awarded_time DESC';
 		$result = $this->db->sql_query($sql);
 		$awards = [];
