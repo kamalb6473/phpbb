@@ -37,6 +37,13 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, array(
+	'POST_REACTIONS' => 'Post reactions',
+	'REACT_LIKE' => 'Like',
+	'REACT_LOVE' => 'Love',
+	'REACT_LAUGH' => 'Laugh',
+	'REACT_CARE' => 'Care',
+	'REACT_THANKS' => 'Thanks',
+	'YOUR_REACTION' => 'Your reaction',
 	'APPROVE'								=> 'Approve',
 	'ATTACHMENT'						=> 'Attachment',
 	'ATTACHMENT_FUNCTIONALITY_DISABLED'	=> 'The attachments feature has been disabled.',
