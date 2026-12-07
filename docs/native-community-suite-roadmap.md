@@ -7,7 +7,7 @@ This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, mi
 - [x] Implemented in the current feature branch.
 - [ ] Audit required: inspect the current branch before deciding whether implementation is missing or incomplete.
 - [ ] Planned: not yet confirmed as implemented.
-- [ ] Defer: useful parity, but not a near-term dependency.
+- [ ] Defer: useful capability, but not a near-term dependency.
 
 ## Feature inventory
 
@@ -60,9 +60,10 @@ This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, mi
 - [ ] Consider real-time notification updates after core functionality is stable.
 
 ### 7. Groups, clubs, and member spaces
-- [x] Add the initial community-group service for creation, join policies, membership, and approval.
-- [ ] Build the group directory, group pages, management UI, and permissioned content spaces.
-- [ ] Support club ownership, moderators, membership approval, visibility, and invitations.
+- [x] Add the community-group service for creation, join policies, membership, approval, visibility-aware lookup, and member lists.
+- [x] Build the group directory, dedicated group pages, create/join/leave controls, and pending-request management.
+- [x] Support club ownership and moderator roles, including approval, role changes, and member removal.
+- [ ] Add invitation workflows and permissioned club content spaces.
 - [ ] Add club forums first; evaluate galleries, calendars, and downloads as separate later modules.
 - [ ] Integrate club permissions with phpBB ACL and group membership.
 
@@ -133,17 +134,30 @@ Verification: source and event contract were inspected. PHP lint, PHPUnit, datab
 
 The target is a complete, connected community experience with integrated social features, content discovery, communication, moderation, and member progression. Delivery is staged so each capability is usable and permission-safe before the next is layered on:
 
-1. Member follows: persistent relationships and service foundation; next add profile UI, notifications, and private-profile requests.
-2. Clubs: finish member-facing club directory, club pages, moderation roles, and dedicated content spaces on the existing group foundation.
+1. Member follows: profile controls, follower/following pages, and board notifications are in place; next add private-profile requests.
+2. Clubs: directory, dedicated pages, membership controls, and moderator roles are in place; next add invitations and dedicated content spaces.
 3. Activity streams: connect posts, reactions, follows, club activity, and moderation-safe visibility to global, followed, and custom streams.
 4. Messaging and notifications: improve conversation organization, multi-member conversations, follows/mentions/reactions/club notifications, and preferences.
 5. Moderation: unified reports and queues, moderator actions, sanctions, audit logs, and clear escalation paths.
 6. Gamification and discovery: complete points rules, badges, ranks, leaderboards, member directory, and content discovery.
 
-New member-follow foundation added on the feature branch:
-- Added a one-way follow relationship table with a composite primary key and indexes for follower/following lists.
-- Added an ACL-gated service for follow, unfollow, relationship checks, counts, and paginated follower/following lookups.
-- Added the `u_follow_members` permission to standard/full user roles.
-- This is a backend foundation only: profile controls, private-account requests, notifications, and integration into activity feeds remain pending.
+Member follows and clubs added on the feature branch:
+- Added one-way follow relationships, a composite primary key, follower/following indexes, and the `u_follow_members` ACL.
+- Added profile follow/unfollow controls, follower/following counts and lists, and a notification type delivered through phpBB's notification manager.
+- Added a notification-type migration and registered the notification service and language labels.
+- Added a community group directory and dedicated group pages with create, join, leave, pending approval, and active member lists.
+- Added owner/moderator role controls, member removal, and server-side checks for moderator actions and group visibility.
+- Private-profile follow requests, invitations, and dedicated club content spaces remain planned.
 
-Verification: files were reviewed through GitHub. PHP lint, PHPUnit, migration execution, and live profile/follow workflows have not been run.
+Verification: source files and branch contents were reviewed through GitHub. PHP lint, PHPUnit, migration execution, and live profile, notification, and club workflows have not been run in this session.
+
+
+## Development update — member profiles, notifications, and clubs
+
+- Profile follow actions use POST requests protected by phpBB form tokens; successful new follows create board notifications for the followed member.
+- Member profiles link to dedicated follower and following lists. List queries filter out non-member account types and retain the profile visibility check.
+- The community page is exposed in the quick-links navigation and supports group discovery, creation, visibility and join-policy display, membership requests, leaving, and moderator tools.
+- Club moderation is enforced by the service layer: active owners and moderators can review requests and remove eligible members; only owners and administrators can assign or revoke moderator roles. Owners cannot be removed or leave without transferring ownership.
+- Invitations, private-profile follow requests, club-specific forums/content, and deeper ACL integration are still outstanding.
+
+Verification: static source review only. No PHP lint, automated tests, migration run, or live browser/database test was performed.
