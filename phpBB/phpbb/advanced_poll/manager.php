@@ -26,6 +26,7 @@ class manager
 	protected $auth;
 	protected $user;
 	protected $topics_table;
+	protected $forums_table;
 	protected $polls_table;
 	protected $options_table;
 	protected $votes_table;
@@ -37,6 +38,7 @@ class manager
 		$this->auth = $auth;
 		$this->user = $user;
 		$this->topics_table = $table_prefix . 'topics';
+		$this->forums_table = $table_prefix . 'forums';
 		$this->polls_table = $table_prefix . 'advanced_polls';
 		$this->options_table = $table_prefix . 'advanced_poll_options';
 		$this->votes_table = $table_prefix . 'advanced_poll_votes';
@@ -56,7 +58,7 @@ class manager
 		{
 			throw new \RuntimeException('You are not allowed to create polls.');
 		}
-		$forum_id = $this->assert_topic_readable($topic_id);
+		$forum_id = $this->assert_topic_open($topic_id);
 		if (!$this->auth->acl_get('f_poll', $forum_id) || !$this->auth->acl_get('f_post', $forum_id))
 		{
 			throw new \RuntimeException('You are not allowed to create a poll in this forum.');
@@ -148,7 +150,7 @@ class manager
 			throw new \RuntimeException('You must be logged in to vote.');
 		}
 		$poll = $this->get_poll($poll_id);
-		$forum_id = $this->assert_topic_readable((int) $poll['topic_id']);
+		$forum_id = $this->assert_topic_open((int) $poll['topic_id']);
 		if (!$this->auth->acl_get('f_vote', $forum_id))
 		{
 			throw new \RuntimeException('You are not allowed to vote in this forum.');
@@ -408,6 +410,30 @@ class manager
 			throw new \RuntimeException('Poll not found.');
 		}
 		return $poll;
+	}
+
+	/**
+	 * Ensure a topic is readable and remains open for poll creation or voting.
+	 */
+	protected function assert_topic_open(int $topic_id): int
+	{
+		$sql = 'SELECT t.forum_id, t.topic_status, f.forum_status
+			FROM ' . $this->topics_table . ' t
+			INNER JOIN ' . $this->forums_table . ' f ON f.forum_id = t.forum_id
+			WHERE t.topic_id = ' . (int) $topic_id;
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+
+		if (!$row || !$this->auth->acl_get('f_read', (int) $row['forum_id']))
+		{
+			throw new \\RuntimeException('Topic not found or not readable.');
+		}
+		if ((int) $row['topic_status'] === ITEM_LOCKED || (int) $row['forum_status'] === ITEM_LOCKED)
+		{
+			throw new \\RuntimeException('Polls cannot be created or changed in a locked topic or forum.');
+		}
+		return (int) $row['forum_id'];
 	}
 
 	protected function assert_topic_readable(int $topic_id): int
