@@ -1,6 +1,6 @@
 services:
     member_follow.manager:
-        class: phpbb\\member_follow\\manager
+        class: phpbb\member_follow\manager
         arguments:
             - '@dbal.conn'
             - '@auth'
