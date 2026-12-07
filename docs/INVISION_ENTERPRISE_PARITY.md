@@ -189,3 +189,27 @@ A feature is not complete until all applicable items are checked:
 ## Release policy
 
 Use capability-specific release notes and a public status table. Never label the entire suite "Enterprise parity complete" while any critical workflow, migration, permission test, or operational requirement remains unfinished.
+
+
+## E. Identity, social login, and cloud infrastructure parity
+
+| Capability | Target behavior / acceptance criteria | Current branch assessment |
+| --- | --- | --- |
+| Social login | First-class login/register with Google, Apple, Microsoft, GitHub, and Discord; configurable providers, scopes, consent, provider button order, and account linking/unlinking. | Existing phpBB OAuth infrastructure includes Google, Facebook, and Twitter services and UCP account linking. Modern provider coverage and lifecycle/security audit remain required. |
+| OpenID Connect | Generic OIDC relying-party support with discovery, authorization-code + PKCE, state/nonce validation, JWKS rotation, issuer/audience checks, and verified identity policy. | Gap beyond existing provider-specific OAuth services; audit before extending. |
+| SAML SSO | Enterprise SAML service-provider support with signed assertion validation, metadata/key rotation, replay prevention, JIT provisioning, and group mapping. | Gap / planned enterprise integration. |
+| Account lifecycle | Safe linking/unlinking, duplicate identity prevention, recovery when a provider is removed, deprovisioning, and auditable changes. | Existing UCP linking foundation; end-to-end behavior and tests need audit. |
+| Object storage | Pluggable local and cloud storage for attachments, avatars, backups, galleries, and downloads. | Existing storage abstraction and local provider/adapter; inspected service configuration registers local storage only. |
+| Amazon S3 | S3 adapter with region/bucket/endpoint configuration, IAM role or secret credentials, streaming, multipart uploads, checksums, signed URLs, encryption, and lifecycle controls. | Gap; storage adapter architecture is reusable. |
+| S3-compatible providers | Cloudflare R2, MinIO, Backblaze B2, Wasabi, and compatible endpoints, with provider-specific capability documentation and contract tests. | Gap. |
+| CDN and private delivery | Optional CDN/custom domain, short-lived signed delivery, ACL enforcement before URL issuance, cache invalidation, and private-object protection. | Gap. |
+| Storage migration | Dry-run and resumable local-to-cloud migration, checksum verification, retry queue, cutover/rollback, and orphan cleanup. | Gap. |
+| Public/member blogs | Public author/blog pages, entries, drafts, comments, categories/tags, moderation, RSS/Atom, sitemap, structured metadata, and access-safe search/feed integration. | Blog manager foundation supports draft/published and public/member/private visibility; end-user routes, UI, feeds, SEO, and tests remain incomplete. |
+
+### Integration-specific security and operations acceptance
+
+- OAuth/OIDC: validate state, nonce, issuer, audience, redirect URI, and PKCE; protect client secrets and tokens; never merge identities solely on an unverified email; rate-limit callback and linking attempts.
+- SAML: validate signatures, issuer, audience, recipient, time bounds, and replay; support certificate rollover and explicit attribute/group mapping.
+- Object storage: use least-privilege credentials, redact secrets, require TLS, validate checksums, handle partial failures, and never bypass phpBB attachment ACLs when generating signed URLs.
+- Cloud migration: verify every object before cutover, keep source files until verification passes, provide resumable retry and rollback, and log outcomes without exposing credentials.
+- Provider compatibility: distinguish API-compatible from fully tested. Maintain an adapter contract suite and publish tested provider/version combinations.
