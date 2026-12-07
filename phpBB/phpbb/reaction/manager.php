@@ -164,7 +164,7 @@ class manager
 			FROM ' . $this->reactions_table . '
 			WHERE post_id = ' . (int) $post_id . ' AND user_id = ' . $user_id;
 		$result = $this->db->sql_query($sql);
-		$reaction = $this->db->sql_fetchfield('reaction');
+		$reaction = $this->db->sql_fetchfield('reaction', 0, $result);
 		$this->db->sql_freeresult($result);
 		return $reaction === false ? null : (string) $reaction;
 	}
