@@ -307,11 +307,11 @@ class manager
 		$this->assert_topic_readable((int) $poll['topic_id']);
 		if ($poll['voter_visibility'] !== 'public')
 		{
-			throw new \\RuntimeException('Voter identities are hidden for this poll.');
+			throw new \RuntimeException('Voter identities are hidden for this poll.');
 		}
 		if ($option_id < 1)
 		{
-			throw new \\InvalidArgumentException('Invalid poll option ID.');
+			throw new \InvalidArgumentException('Invalid poll option ID.');
 		}
 
 		$sql = 'SELECT option_id FROM ' . $this->options_table . '
@@ -321,7 +321,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$option_exists)
 		{
-			throw new \\InvalidArgumentException('The selected option does not belong to this poll.');
+			throw new \InvalidArgumentException('The selected option does not belong to this poll.');
 		}
 
 		$sql = 'SELECT u.user_id, u.username, u.user_colour
