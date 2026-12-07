@@ -2327,6 +2327,7 @@ for ($i = 0, $end = count($post_list); $i < $end; ++$i)
 		$reaction_manager = $phpbb_container->get('reaction.manager');
 		$reaction_counts = $reaction_manager->get_counts((int) $row['post_id']);
 		$post_row['S_REACTIONS'] = true;
+		$post_row['S_CAN_REACT'] = $user->data['is_registered'] && $auth->acl_get('u_react');
 		$post_row['REACTION_LIKE_COUNT'] = $reaction_counts['like'];
 		$post_row['REACTION_LOVE_COUNT'] = $reaction_counts['love'];
 		$post_row['REACTION_LAUGH_COUNT'] = $reaction_counts['laugh'];
