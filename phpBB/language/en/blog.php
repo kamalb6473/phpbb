@@ -41,4 +41,13 @@ $lang = array_merge($lang, [
 	'BLOG_ENTRY_SAVED' => 'Your blog entry has been saved.',
 	'BLOG_INVALID_ENTRY' => 'Enter a title and body within the allowed length, and choose a valid visibility.',
 	'BLOG_SAVE_NOT_ALLOWED' => 'This blog entry could not be saved because you do not own it or lack permission.',
+	'BLOG_COMMENTS' => 'Comments',
+	'BLOG_NO_COMMENTS' => 'There are no comments yet.',
+	'BLOG_ADD_COMMENT' => 'Add a comment',
+	'BLOG_LOGIN_TO_COMMENT' => 'Log in with an account that has permission to comment.',
+	'BLOG_INVALID_COMMENT' => 'Enter a comment of no more than 5,000 characters.',
+	'BLOG_COMMENT_NOT_ALLOWED' => 'You cannot comment on this blog entry.',
+	'BLOG_HIDE_COMMENT' => 'Hide comment',
+	'BLOG_RESTORE_COMMENT' => 'Restore comment',
+	'BLOG_COMMENT_MODERATION_NOT_ALLOWED' => 'You cannot moderate this comment.',
 ]);
