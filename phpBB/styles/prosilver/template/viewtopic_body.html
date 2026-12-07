@@ -406,6 +406,18 @@
 			</div>
 			<!-- ENDIF -->
 
+			<!-- IF postrow.S_CAN_GIVE_REPUTATION -->
+			<form method="post" action="{U_VIEW_TOPIC}#p{postrow.POST_ID}" class="reputation-form">
+				<input type="hidden" name="reputation_post_id" value="{postrow.POST_ID}" />
+				<label for="reputation_reason_{postrow.POST_ID}">{L_REPUTATION_REASON}</label>
+				<input type="text" id="reputation_reason_{postrow.POST_ID}" name="reputation_reason" maxlength="255" />
+				<button type="submit" name="reputation_points" value="1">{L_GIVE_REPUTATION}</button>
+				<button type="submit" name="reputation_points" value="-1">{L_REMOVE_REPUTATION_POINT}</button>
+				<input type="hidden" name="submit_reputation" value="1" />
+				{S_FORM_TOKEN}
+			</form>
+			<!-- ENDIF -->
+
 			<!-- IF postrow.S_POST_UNAPPROVED -->
 			<!-- IF postrow.S_CAN_APPROVE -->
 			<form method="post" class="mcp_approve" action="{postrow.U_APPROVE_ACTION}">
