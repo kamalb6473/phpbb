@@ -67,6 +67,7 @@ $lang = array_merge($lang, array(
 // User Permissions
 $lang = array_merge($lang, array(
 	'ACL_U_VIEWPROFILE'	=> 'Can view profiles, memberlist and online list',
+	'ACL_U_GIVE_REPUTATION' => 'Can give or deduct reputation on posts',
 	'ACL_U_CHGNAME'		=> 'Can change username',
 	'ACL_U_CHGPASSWD'	=> 'Can change password',
 	'ACL_U_CHGEMAIL'	=> 'Can change email address',
