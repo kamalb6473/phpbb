@@ -85,7 +85,7 @@ class manager
 	public function unfollow(int $target_user_id): bool
 	{
 		$actor_id = (int) $this->user->data['user_id'];
-		if ($actor_id <= 1 || $target_user_id <= 1 || $target_user_id === $actor_id)
+		if ($actor_id <= 1 || !$this->auth->acl_get('u_follow_members') || $target_user_id <= 1 || $target_user_id === $actor_id)
 		{
 			throw new \InvalidArgumentException('Invalid follow relationship.');
 		}
