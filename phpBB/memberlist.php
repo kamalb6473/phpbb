@@ -404,8 +404,15 @@ switch ($mode)
 			$user_banned = !empty($ban_row);
 		}
 
+		/** @var \\phpbb\\reputation\\manager $reputation_manager */
+		$reputation_manager = $phpbb_container->get('reputation.manager');
+		$reputation_score = $reputation_manager->get_score($user_id);
+		$reputation_history = $reputation_manager->get_history($user_id, 10);
+
 		// Define the main array of vars to assign to memberlist_view.html
 		$template_ary = array(
+			'REPUTATION_SCORE' => $reputation_score,
+			'S_REPUTATION_HISTORY' => !empty($reputation_history),
 			'L_POSTS_IN_QUEUE'			=> $user->lang('NUM_POSTS_IN_QUEUE', $member['posts_in_queue']),
 
 			'POSTS_DAY'					=> $user->lang('POST_DAY', $posts_per_day),
@@ -472,6 +479,17 @@ switch ($mode)
 
 		// Assign vars to memberlist_view.html
 		$template->assign_vars($template_ary);
+
+		foreach ($reputation_history as $reputation_entry)
+		{
+			$template->assign_block_vars('reputation_history', array(
+				'ACTOR_USERNAME' => $reputation_entry['actor_username'],
+				'ACTOR_COLOUR' => $reputation_entry['actor_colour'],
+				'POINTS' => (int) $reputation_entry['points'],
+				'REASON' => $reputation_entry['reason'],
+				'ENTRY_TIME' => $user->format_date((int) $reputation_entry['entry_time']),
+			));
+		}
 
 		if (!empty($profile_fields['row']))
 		{
