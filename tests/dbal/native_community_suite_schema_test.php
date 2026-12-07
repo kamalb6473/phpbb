@@ -44,6 +44,8 @@ class phpbb_dbal_native_community_suite_schema_test extends phpbb_database_test_
 			'advanced_polls',
 			'advanced_poll_options',
 			'advanced_poll_votes',
+			'blog_entries',
+			'blog_comments',
 		];
 
 		foreach ($tables as $table)
