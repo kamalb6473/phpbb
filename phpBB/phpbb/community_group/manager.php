@@ -24,6 +24,7 @@ class manager
 	protected $user;
 	protected $groups_table;
 	protected $members_table;
+	protected $users_table;
 
 	public function __construct(driver_interface $db, auth $auth, user $user, string $prefix)
 	{
@@ -32,6 +33,7 @@ class manager
 		$this->user = $user;
 		$this->groups_table = $prefix . 'community_groups';
 		$this->members_table = $prefix . 'community_group_members';
+		$this->users_table = $prefix . 'users';
 	}
 
 	public function create(string $name, string $description = '', string $visibility = 'public', string $join_policy = 'open'): int
@@ -139,7 +141,7 @@ class manager
 			return [];
 		}
 		$membership = $this->get_membership($group_id, $viewer_id);
-		if ($group['visibility'] !== 'public' && !$membership && !$this->auth->acl_get('a_')
+		if ($group['visibility'] !== 'public' && !$membership && !$this->auth->acl_get('a_'))
 		{
 			return [];
 		}
