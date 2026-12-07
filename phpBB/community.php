@@ -160,7 +160,7 @@ else if ($mode === 'view')
 		foreach ($community_manager->get_members($group_id, 'pending', 100) as $member)
 		{
 			$template->assign_block_vars('pending_member', [
-				'USERNAME' => $member['username'],
+				'USERNAME' => utf8_htmlspecialchars($member['username']),
 				'USER_ID' => (int) $member['user_id'],
 				'U_PROFILE' => get_username_string('profile', (int) $member['user_id'], $member['username'], $member['user_colour']),
 			]);
