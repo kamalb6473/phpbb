@@ -429,6 +429,7 @@ switch ($mode)
 		// Define the main array of vars to assign to memberlist_view.html
 		$template_ary = array(
 			'REPUTATION_SCORE' => $reputation_score,
+			'U_REPUTATION_LEADERBOARD' => append_sid("{$phpbb_root_path}memberlist.$phpEx", 'mode=reputation'),
 			'S_REPUTATION_HISTORY' => !empty($reputation_history),
 			'L_POSTS_IN_QUEUE'			=> $user->lang('NUM_POSTS_IN_QUEUE', $member['posts_in_queue']),
 
