@@ -112,6 +112,29 @@
 </div>
 <!-- EVENT memberlist_view_contact_after -->
 
+<div class="panel bg1">
+	<div class="inner">
+		<h3>{L_REPUTATION}</h3>
+		<p><strong>{L_REPUTATION_SCORE}{L_COLON}</strong> {REPUTATION_SCORE}</p>
+		<!-- IF S_REPUTATION_HISTORY -->
+			<h4>{L_REPUTATION_HISTORY}</h4>
+			<ul class="reputation-history">
+				<!-- BEGIN reputation_history -->
+				<li>
+					<strong>{reputation_history.POINTS}</strong>
+					<!-- IF reputation_history.ACTOR_USERNAME -->
+						{L_REPUTATION_AWARDED_BY}
+						<span style="color: #{reputation_history.ACTOR_COLOUR};">{reputation_history.ACTOR_USERNAME}</span>
+					<!-- ENDIF -->
+					<!-- IF reputation_history.REASON --> — {reputation_history.REASON}<!-- ENDIF -->
+					<small>{reputation_history.ENTRY_TIME}</small>
+				</li>
+				<!-- END reputation_history -->
+			</ul>
+		<!-- ENDIF -->
+	</div>
+</div>
+
 <!-- IF SIGNATURE -->
 <div class="panel bg1">
 	<div class="inner">
