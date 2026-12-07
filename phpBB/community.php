@@ -89,6 +89,10 @@ if ($request->is_set_post('community_action'))
 	{
 		$message = $exception->getMessage();
 	}
+	if ($message !== '')
+	{
+		$mode = ($action === 'create') ? 'create' : 'view';
+	}
 
 	if ($message === '')
 	{
