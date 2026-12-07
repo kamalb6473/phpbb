@@ -128,6 +128,33 @@ class manager
 		return $entries;
 	}
 
+
+	/**
+	 * Public-only published entries for syndication feeds.
+	 *
+	 * This deliberately does not reuse get_entries(), which can include
+	 * member-only entries and an owner's private drafts for authenticated users.
+	 */
+	public function get_public_entries(int $limit = 20): array
+	{
+		$limit = max(1, min(50, $limit));
+		$sql = "SELECT e.*, u.username, u.user_colour
+			FROM " . $this->entries_table . " e
+			LEFT JOIN " . $this->users_table . " u ON u.user_id = e.user_id
+			WHERE e.entry_status = 'published'
+				AND e.visibility = 'public'
+			ORDER BY e.updated_at DESC, e.entry_id DESC";
+		$result = $this->db->sql_query_limit($sql, $limit);
+		$entries = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$entries[] = $row;
+		}
+		$this->db->sql_freeresult($result);
+		return $entries;
+	}
+
+
 	public function get_entry(int $entry_id): ?array
 	{
 		$sql = 'SELECT e.*, u.username, u.user_colour FROM ' . $this->entries_table . ' e
