@@ -123,11 +123,11 @@ else if ($mode === 'view')
 				$blog_manager->add_comment($entry_id, $comment_body);
 				redirect(append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=view&e=' . $entry_id));
 			}
-			catch (\\InvalidArgumentException $exception)
+			catch (\InvalidArgumentException $exception)
 			{
 				$comment_error = $user->lang['BLOG_INVALID_COMMENT'];
 			}
-			catch (\\RuntimeException $exception)
+			catch (\RuntimeException $exception)
 			{
 				$comment_error = $user->lang['BLOG_COMMENT_NOT_ALLOWED'];
 			}
@@ -148,7 +148,7 @@ else if ($mode === 'view')
 				$blog_manager->moderate_comment($entry_id, $comment_id, $status);
 				redirect(append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=view&e=' . $entry_id));
 			}
-			catch (\\RuntimeException $exception)
+			catch (\RuntimeException $exception)
 			{
 				$comment_error = $user->lang['BLOG_COMMENT_MODERATION_NOT_ALLOWED'];
 			}
