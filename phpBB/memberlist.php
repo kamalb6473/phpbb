@@ -112,7 +112,7 @@ switch ($mode)
 {
 	case 'followers':
 	case 'following':
-		$sql = 'SELECT user_id, username FROM ' . USERS_TABLE . ' WHERE user_id = ' . (int) $user_id;
+		$sql = 'SELECT user_id, username FROM ' . USERS_TABLE . ' WHERE user_id = ' . (int) $user_id . ' AND user_type IN (' . USER_NORMAL . ', ' . USER_FOUNDER . ')';
 		$result = $db->sql_query($sql);
 		$profile_member = $db->sql_fetchrow($result);
 		$db->sql_freeresult($result);
@@ -123,14 +123,14 @@ switch ($mode)
 		$follow_manager = $phpbb_container->get('member_follow.manager');
 		$is_followers = ($mode === 'followers');
 		$page_title = $is_followers
-			? $user->lang('MEMBER_FOLLOWERS_TITLE', $profile_member['username'])
-			: $user->lang('MEMBER_FOLLOWING_TITLE', $profile_member['username']);
+			? $user->lang('MEMBER_FOLLOWERS_TITLE', utf8_htmlspecialchars($profile_member['username']))
+			: $user->lang('MEMBER_FOLLOWING_TITLE', utf8_htmlspecialchars($profile_member['username']));
 		$template_html = 'memberlist_follow_list.html';
 		$members = $is_followers ? $follow_manager->get_followers((int) $user_id, 100) : $follow_manager->get_following((int) $user_id, 100);
 		foreach ($members as $followed_member)
 		{
 			$template->assign_block_vars('follow_member', array(
-				'USERNAME' => $followed_member['username'],
+				'USERNAME' => utf8_htmlspecialchars($followed_member['username']),
 				'USER_COLOUR' => $followed_member['user_colour'],
 				'FOLLOWED_AT' => $user->format_date((int) $followed_member['followed_at']),
 				'U_PROFILE' => get_username_string('profile', (int) $followed_member['user_id'], $followed_member['username'], $followed_member['user_colour']),
