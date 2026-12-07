@@ -43,6 +43,9 @@ class manager
 	/** @var string */
 	protected $reactions_table;
 
+	/** @var string */
+	protected $users_table;
+
 	/** @var string[] */
 	protected $allowed_reactions = ['like', 'love', 'laugh', 'care', 'thanks'];
 
@@ -54,6 +57,7 @@ class manager
 		$this->posts_table = $table_prefix . 'posts';
 		$this->topics_table = $table_prefix . 'topics';
 		$this->reactions_table = $table_prefix . 'post_reactions';
+		$this->users_table = $table_prefix . 'users';
 	}
 
 	/**
@@ -172,16 +176,17 @@ class manager
 	/**
 	 * Return the members who reacted to a post, grouped by reaction type.
 	 *
-	 * @return array<string, array<int, array{user_id: int, reaction_time: int}>>
+	 * @return array<string, array<int, array{user_id: int, username: string, user_colour: string, reaction_time: int}>>
 	 */
 	public function get_reactions(int $post_id, int $limit = 100): array
 	{
 		$this->assert_post_readable($post_id);
 		$limit = max(1, min(500, $limit));
-		$sql = 'SELECT user_id, reaction, reaction_time
-			FROM ' . $this->reactions_table . '
-			WHERE post_id = ' . (int) $post_id . '
-			ORDER BY reaction_time DESC';
+		$sql = 'SELECT r.user_id, u.username, u.user_colour, r.reaction, r.reaction_time
+			FROM ' . $this->reactions_table . ' r
+			INNER JOIN ' . $this->users_table . ' u ON u.user_id = r.user_id
+			WHERE r.post_id = ' . (int) $post_id . '
+			ORDER BY r.reaction_time DESC';
 		$result = $this->db->sql_query_limit($sql, $limit);
 		$reactions = [];
 		while ($row = $this->db->sql_fetchrow($result))
@@ -189,6 +194,8 @@ class manager
 			$type = (string) $row['reaction'];
 			$reactions[$type][] = [
 				'user_id' => (int) $row['user_id'],
+				'username' => (string) $row['username'],
+				'user_colour' => (string) $row['user_colour'],
 				'reaction_time' => (int) $row['reaction_time'],
 			];
 		}
