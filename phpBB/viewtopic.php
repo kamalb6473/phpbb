@@ -2214,6 +2214,25 @@ for ($i = 0, $end = count($post_list); $i < $end; ++$i)
 		$post_row = array_merge($post_row, $cp_row['row']);
 	}
 
+	// Expose native reaction totals alongside each visible post.
+	if (empty($post_row['S_POST_HIDDEN']) && (int) $row['post_visibility'] === ITEM_APPROVED)
+	{
+		/** @var \\phpbb\\reaction\\manager $reaction_manager */
+		$reaction_manager = $phpbb_container->get('reaction.manager');
+		$reaction_counts = $reaction_manager->get_counts((int) $row['post_id']);
+		$post_row['S_REACTIONS'] = true;
+		$post_row['REACTION_LIKE_COUNT'] = $reaction_counts['like'];
+		$post_row['REACTION_LOVE_COUNT'] = $reaction_counts['love'];
+		$post_row['REACTION_LAUGH_COUNT'] = $reaction_counts['laugh'];
+		$post_row['REACTION_CARE_COUNT'] = $reaction_counts['care'];
+		$post_row['REACTION_THANKS_COUNT'] = $reaction_counts['thanks'];
+		$post_row['MY_REACTION'] = $reaction_manager->get_my_reaction((int) $row['post_id']) ?? '';
+	}
+	else
+	{
+		$post_row['S_REACTIONS'] = false;
+	}
+
 	// Dump vars into template
 	$template->assign_block_vars('postrow', $post_row);
 
