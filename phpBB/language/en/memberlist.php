@@ -41,6 +41,12 @@ $lang = array_merge($lang, array(
 	'ACHIEVEMENTS' => 'Achievements',
 	'ACHIEVEMENT_POINTS' => 'Points',
 	'ACHIEVEMENT_AWARDED' => 'Earned',
+	'ACHIEVEMENT_FIRST_POST' => 'First post',
+	'ACHIEVEMENT_FIRST_POST_DESC' => 'Published your first post that counts toward your post total.',
+	'ACHIEVEMENT_POSTS_10' => 'Getting started',
+	'ACHIEVEMENT_POSTS_10_DESC' => 'Published 10 posts that count toward your post total.',
+	'ACHIEVEMENT_POSTS_100' => 'Community regular',
+	'ACHIEVEMENT_POSTS_100_DESC' => 'Published 100 posts that count toward your post total.',
 
 	'REPUTATION_SCORE' => 'Score',
 	'REPUTATION_HISTORY' => 'Recent reputation activity',
