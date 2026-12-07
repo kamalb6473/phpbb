@@ -207,6 +207,8 @@ else if ($mode === 'list')
 	$template->assign_vars([
 		'PAGE_TITLE' => utf8_htmlspecialchars($page_title),
 		'U_BLOG' => $base_url,
+		'U_BLOG_RSS' => append_sid("{$phpbb_root_path}blog_feed.$phpEx", 'format=rss'),
+		'U_BLOG_ATOM' => append_sid("{$phpbb_root_path}blog_feed.$phpEx", 'format=atom'),
 		'U_BLOG_NEW' => ((int) $user->data['user_id'] > 1 && $auth->acl_get('u_blog')) ? append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=write') : '',
 		'U_PREVIOUS_PAGE' => ($start > 0) ? append_sid("{$phpbb_root_path}blog.$phpEx", 'start=' . max(0, $start - 20)) : '',
 		'U_NEXT_PAGE' => $has_next ? append_sid("{$phpbb_root_path}blog.$phpEx", 'start=' . ($start + 20)) : '',
