@@ -15,12 +15,17 @@ define('IN_PHPBB', true);
 $phpbb_root_path = (defined('PHPBB_ROOT_PATH')) ? PHPBB_ROOT_PATH : './';
 $phpEx = substr(strrchr(__FILE__, '.'), 1);
 include($phpbb_root_path . 'common.' . $phpEx);
+include($phpbb_root_path . 'includes/functions_display.' . $phpEx);
 
 $user->session_begin();
 $auth->acl($user->data);
 $user->setup('groups');
 
 $mode = $request->variable('mode', 'list');
+if (!in_array($mode, ['list', 'create', 'view'], true))
+{
+	trigger_error('NO_MODE');
+}
 $group_id = $request->variable('g', 0);
 $community_manager = $phpbb_container->get('community_group.manager');
 $base_url = append_sid("{$phpbb_root_path}community.$phpEx");
@@ -102,6 +107,10 @@ $template->assign_vars([
 
 if ($mode === 'create')
 {
+	if (!$auth->acl_get('u_create_group'))
+	{
+		trigger_error('NO_AUTH_OPERATION');
+	}
 	$page_title = $user->lang['CREATE_COMMUNITY_GROUP'];
 	$template->assign_vars([
 		'S_CREATE_GROUP' => true,
