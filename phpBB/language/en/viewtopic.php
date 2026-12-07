@@ -44,6 +44,7 @@ $lang = array_merge($lang, array(
 	'REACT_CARE' => 'Care',
 	'REACT_THANKS' => 'Thanks',
 	'YOUR_REACTION' => 'Your reaction',
+	'REMOVE_REACTION' => 'Remove reaction',
 	'APPROVE'								=> 'Approve',
 	'ATTACHMENT'						=> 'Attachment',
 	'ATTACHMENT_FUNCTIONALITY_DISABLED'	=> 'The attachments feature has been disabled.',
