@@ -225,3 +225,16 @@ Inspected branch head `41802a7579dd386d6c5c922b3b9cf34a52601ae2`.
 ## Implementation progress — public blog read path
 
 The native blog slice now includes a dedicated upgrade-safe migration for `blog_entries` and `blog_comments`, the `u_blog` permission (granted to standard/full member roles), visibility-filtered and paginated entry retrieval, author metadata in entry queries, and public `blog.php` index/detail pages with a prosilver template and English language strings. The install-schema test now asserts both blog tables. The authoring workflow, comment listing/moderation, RSS/Atom feeds, SEO metadata, and additional styles remain outstanding. No PHP lint, database migration run, or automated test execution has been performed yet; treat this slice as committed but not test-verified.
+
+
+## Development update — member blog authoring
+
+- Added an authenticated authoring route for members with the `u_blog` permission.
+- Added create/edit forms for titles and plain-text entry bodies, with public, members-only, and private visibility choices.
+- Added separate save-as-draft and publish actions, using phpBB form-key validation.
+- Editing is restricted to the entry owner in both the controller and the blog manager; the service remains responsible for content validation and ownership checks.
+- Added author controls on the blog index and owner-only edit links on entry pages, plus English language strings.
+
+Remaining blog work: comment display/submission and moderation, RSS/Atom feeds, canonical/SEO metadata, richer content formatting, and broader tests. The current editor intentionally stores escaped plain text rather than accepting arbitrary HTML.
+
+Verification: reviewed the committed controller, template, language file, and migration source. PHP lint, PHPUnit, browser submission, and database migration execution have not been run in this session.
