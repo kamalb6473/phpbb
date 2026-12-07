@@ -98,7 +98,7 @@ services:
             - { name: notification.type }
 
     notification.type.member_follow:
-        class: phpbb\\notification\\type\\member_follow
+        class: phpbb\notification\type\member_follow
         shared: false
         parent: notification.type.base
         calls:
