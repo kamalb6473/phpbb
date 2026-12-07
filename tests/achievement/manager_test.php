@@ -42,7 +42,13 @@ class phpbb_achievement_manager_test extends phpbb_test_case
 	public function test_non_admin_cannot_edit_achievement()
 	{
 		$this->expectException('RuntimeException');
-		$this->create_manager()->update_definition('first_post', 'ACHIEVEMENT_FIRST_POST', 'ACHIEVEMENT_FIRST_POST_DESC', 'star', 10);
+		$this->create_manager()->update_definition(
+			'first_post',
+			'ACHIEVEMENT_FIRST_POST',
+			'ACHIEVEMENT_FIRST_POST_DESC',
+			'star',
+			10
+		);
 	}
 
 	public function test_non_admin_cannot_change_achievement_status()
