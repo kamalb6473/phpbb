@@ -7,7 +7,7 @@ services:
             - '@user'
             - '%core.table_prefix%'
     achievement.listener:
-        class: phpbb\\achievement\\listener
+        class: phpbb\achievement\listener
         arguments:
             - '@dbal.conn'
             - '@achievement.manager'
