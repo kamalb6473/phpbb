@@ -34,7 +34,7 @@ This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, mi
 
 ### 3. Profiles and member discovery
 - [ ] Audit native profile fields, avatar/cover support, profile activity, and profile tabs.
-- [ ] Add member following and follower lists.
+- [x] Add the persistent one-way member-follow service, ACL permission, migration, follower/following lookups, and profile visibility checks at service level.\n- [ ] Build follow/unfollow controls, profile follower/following pages, notification integration, and private-profile follow requests.
 - [ ] Add member directory filters and sorting.
 - [ ] Add ignore/mute controls with predictable handling of ignored content.
 - [ ] Audit profile privacy and field visibility permissions.
@@ -138,3 +138,23 @@ Verification: source files and branch head were inspected through GitHub. PHP li
 - Duplicate checks use the existing user/achievement primary key as the database-level uniqueness constraint; repeated event delivery is ignored by the pre-insert lookup.
 
 Verification: source and event contract were inspected. PHP lint, PHPUnit, database concurrency tests, and live event execution have not been run.
+
+
+## Development update — full IPS-style community scope
+
+The target is the complete connected community experience, not gamification alone. Delivery is staged so each capability is usable and permission-safe before the next is layered on:
+
+1. Member follows: persistent relationships and service foundation; next add profile UI, notifications, and private-profile requests.
+2. Clubs: finish member-facing club directory, club pages, moderation roles, and dedicated content spaces on the existing group foundation.
+3. Activity streams: connect posts, reactions, follows, club activity, and moderation-safe visibility to global, followed, and custom streams.
+4. Messaging and notifications: improve conversation organization, multi-member conversations, follows/mentions/reactions/club notifications, and preferences.
+5. Moderation: unified reports and queues, moderator actions, sanctions, audit logs, and clear escalation paths.
+6. Gamification and discovery: complete points rules, badges, ranks, leaderboards, member directory, and content discovery.
+
+New member-follow foundation added on the feature branch:
+- Added a one-way follow relationship table with a composite primary key and indexes for follower/following lists.
+- Added an ACL-gated service for follow, unfollow, relationship checks, counts, and paginated follower/following lookups.
+- Added the `u_follow_members` permission to standard/full user roles.
+- This is a backend foundation only: profile controls, private-account requests, notifications, and integration into activity feeds remain pending.
+
+Verification: files were reviewed through GitHub. PHP lint, PHPUnit, migration execution, and live profile/follow workflows have not been run.
