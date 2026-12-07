@@ -75,6 +75,54 @@ class manager
 		return (int) $this->db->sql_nextid();
 	}
 
+	/**
+	 * Return entries visible to the current viewer, newest first.
+	 *
+	 * Published public entries are visible to everyone; member entries require
+	 * a registered viewer. Owners can also see their own drafts and private
+	 * entries. An optional author filter is applied without weakening visibility.
+	 *
+	 * @param int $author_id Optional author filter
+	 * @param int $limit Maximum number of entries (1-50)
+	 * @param int $start Zero-based offset
+	 * @return array
+	 */
+	public function get_entries(int $author_id = 0, int $limit = 20, int $start = 0): array
+	{
+		$viewer = (int) $this->user->data['user_id'];
+		$limit = max(1, min(50, $limit));
+		$start = max(0, $start);
+
+		$where = "(entry_status = 'published' AND (visibility = 'public'";
+		if ($viewer > 1)
+		{
+			$where .= " OR visibility = 'members'";
+		}
+		$where .= '))';
+		if ($viewer > 1)
+		{
+			$where = '(' . $where . ' OR user_id = ' . $viewer . ')';
+		}
+
+		if ($author_id > 0)
+		{
+			$where .= ' AND user_id = ' . (int) $author_id;
+		}
+
+		$sql = 'SELECT * FROM ' . $this->entries_table . '
+			WHERE ' . $where . '
+			ORDER BY updated_at DESC, entry_id DESC';
+		$result = $this->db->sql_query_limit($sql, $limit, $start);
+		$entries = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$entries[] = $row;
+		}
+		$this->db->sql_freeresult($result);
+
+		return $entries;
+	}
+
 	public function get_entry(int $entry_id): ?array
 	{
 		$sql = 'SELECT * FROM ' . $this->entries_table . ' WHERE entry_id = ' . (int) $entry_id;
