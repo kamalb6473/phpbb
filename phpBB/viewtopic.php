@@ -1296,6 +1296,8 @@ if ($advanced_poll)
 		'ADVANCED_POLL_FORM_ACTION' => append_sid("{$phpbb_root_path}viewtopic.$phpEx", "t=$topic_id"),
 	));
 
+	$advanced_poll_voters = $advanced_poll['voter_visibility'] === 'public' ? $advanced_poll_manager->get_public_voters_by_option((int) $advanced_poll['poll_id']) : [];
+
 	foreach ($advanced_poll['options'] as $advanced_option)
 	{
 		$template->assign_block_vars('advanced_poll_option', array(
@@ -1305,15 +1307,12 @@ if ($advanced_poll)
 			'S_SELECTED' => in_array((int) $advanced_option['option_id'], $advanced_poll['my_votes'], true),
 		));
 
-		if ($advanced_poll['voter_visibility'] === 'public')
+		foreach ($advanced_poll_voters[(int) $advanced_option['option_id']] ?? [] as $voter)
 		{
-			foreach ($advanced_poll_manager->get_public_voter_details((int) $advanced_poll['poll_id'], (int) $advanced_option['option_id']) as $voter)
-			{
-				$template->assign_block_vars('advanced_poll_option.voter', array(
-					'USERNAME' => $voter['username'],
-					'USER_COLOUR' => $voter['user_colour'],
-				));
-			}
+			$template->assign_block_vars('advanced_poll_option.voter', array(
+				'USERNAME' => $voter['username'],
+				'USER_COLOUR' => $voter['user_colour'],
+			));
 		}
 	}
 }
