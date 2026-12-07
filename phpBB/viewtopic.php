@@ -1283,6 +1283,8 @@ if ($advanced_poll)
 
 	$advanced_poll_can_vote = $user->data['is_registered']
 		&& $auth->acl_get('f_vote', $forum_id)
+		&& (int) $topic_data['topic_status'] !== ITEM_LOCKED
+		&& (int) $topic_data['forum_status'] !== ITEM_LOCKED
 		&& (!(int) $advanced_poll['closes_at'] || (int) $advanced_poll['closes_at'] > time())
 		&& (!count($advanced_poll['my_votes']) || (bool) $advanced_poll['allow_vote_change']);
 
