@@ -1250,6 +1250,74 @@ else
 	$sql_sort_order = $sort_by_sql[$sort_key] . ' ' . $direction;
 }
 
+// Load and render the native enhanced poll attached to this topic, if any.
+/** @var \\phpbb\\advanced_poll\\manager $advanced_poll_manager */
+$advanced_poll_manager = $phpbb_container->get('advanced_poll.manager');
+$advanced_poll = $advanced_poll_manager->get_for_topic($topic_id);
+if ($advanced_poll)
+{
+	if ($request->is_set_post('submit_advanced_poll'))
+	{
+		if (!check_form_key('posting'))
+		{
+			trigger_error($user->lang['FORM_INVALID']);
+		}
+
+		$advanced_poll_options = $request->variable('advanced_poll_option', array(0));
+		try
+		{
+			$advanced_poll_manager->vote((int) $advanced_poll['poll_id'], $advanced_poll_options);
+		}
+		catch (\\RuntimeException $exception)
+		{
+			trigger_error($exception->getMessage());
+		}
+		catch (\\InvalidArgumentException $exception)
+		{
+			trigger_error($exception->getMessage());
+		}
+
+		$redirect_url = append_sid("{$phpbb_root_path}viewtopic.$phpEx", "t=$topic_id");
+		redirect($redirect_url);
+	}
+
+	$advanced_poll_can_vote = $user->data['is_registered']
+		&& $auth->acl_get('f_vote', $forum_id)
+		&& (!(int) $advanced_poll['closes_at'] || (int) $advanced_poll['closes_at'] > time())
+		&& (!count($advanced_poll['my_votes']) || (bool) $advanced_poll['allow_vote_change']);
+
+	$template->assign_vars(array(
+		'S_ADVANCED_POLL' => true,
+		'S_ADVANCED_POLL_CAN_VOTE' => $advanced_poll_can_vote,
+		'ADVANCED_POLL_ID' => (int) $advanced_poll['poll_id'],
+		'ADVANCED_POLL_TITLE' => $advanced_poll['poll_title'],
+		'ADVANCED_POLL_TOTAL_VOTES' => (int) $advanced_poll['total_votes'],
+		'ADVANCED_POLL_MAX_CHOICES' => (int) $advanced_poll['max_choices'],
+		'ADVANCED_POLL_FORM_ACTION' => append_sid("{$phpbb_root_path}viewtopic.$phpEx", "t=$topic_id"),
+	));
+
+	foreach ($advanced_poll['options'] as $advanced_option)
+	{
+		$template->assign_block_vars('advanced_poll_option', array(
+			'OPTION_ID' => (int) $advanced_option['option_id'],
+			'OPTION_TEXT' => $advanced_option['option_text'],
+			'VOTE_COUNT' => (int) $advanced_option['vote_count'],
+			'S_SELECTED' => in_array((int) $advanced_option['option_id'], $advanced_poll['my_votes'], true),
+		));
+
+		if ($advanced_poll['voter_visibility'] === 'public')
+		{
+			foreach ($advanced_poll_manager->get_public_voter_details((int) $advanced_poll['poll_id'], (int) $advanced_option['option_id']) as $voter)
+			{
+				$template->assign_block_vars('advanced_poll_option.voter', array(
+					'USERNAME' => $voter['username'],
+					'USER_COLOUR' => $voter['user_colour'],
+				));
+			}
+		}
+	}
+}
+
 // Container for user details, only process once
 $post_list = $user_cache = $id_cache = $attachments = $attach_list = $rowset = $update_count = $post_edit_list = $post_delete_list = array();
 $has_unapproved_attachments = $has_approved_attachments = $display_notice = false;
