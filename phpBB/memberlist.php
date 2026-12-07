@@ -54,7 +54,7 @@ if ($mode == 'leaders')
 }
 
 // Check our mode...
-if (!in_array($mode, array('', 'group', 'viewprofile', 'email', 'contact', 'contactadmin', 'searchuser', 'team', 'livesearch')))
+if (!in_array($mode, array('', 'group', 'viewprofile', 'email', 'contact', 'contactadmin', 'searchuser', 'team', 'livesearch', 'reputation')))
 {
 	trigger_error('NO_MODE');
 }
@@ -110,6 +110,23 @@ if ($auth->acl_get('a_user'))
 // What do you want to do today? ... oops, I think that line is taken ...
 switch ($mode)
 {
+	case 'reputation':
+		$page_title = $user->lang['REPUTATION_LEADERBOARD'];
+		$template_html = 'memberlist_reputation.html';
+		/** @var \\phpbb\\reputation\\manager $reputation_manager */
+		$reputation_manager = $phpbb_container->get('reputation.manager');
+		foreach ($reputation_manager->get_leaderboard(100) as $rank => $leader)
+		{
+			$template->assign_block_vars('reputation_leader', array(
+				'RANK' => $rank + 1,
+				'USERNAME' => $leader['username'],
+				'USER_COLOUR' => $leader['user_colour'],
+				'REPUTATION_SCORE' => $leader['reputation_score'],
+				'U_PROFILE' => get_username_string('profile', (int) $leader['user_id'], $leader['username']),
+			));
+		}
+	break;
+
 	case 'viewprofile':
 		// Display a profile
 		if ($user_id == ANONYMOUS && !$username)
