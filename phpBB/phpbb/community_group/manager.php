@@ -195,10 +195,10 @@ class manager
 		$sql = 'SELECT u.user_id, u.username, u.user_colour, m.member_role, m.membership_status, m.joined_at
 			FROM ' . $this->members_table . ' m
 			INNER JOIN ' . $this->users_table . ' u ON u.user_id = m.user_id
-			WHERE m.group_id = ' . (int) $group_id . "
-				AND m.membership_status = '" . $this->db->sql_escape($status) . "'
-				AND u.user_type IN (' . USER_NORMAL . ', ' . USER_FOUNDER . ')
-			ORDER BY CASE m.member_role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END, m.joined_at ASC";
+			WHERE m.group_id = ' . (int) $group_id .
+			" AND m.membership_status = '" . $this->db->sql_escape($status) . "'" .
+			' AND u.user_type IN (' . USER_NORMAL . ', ' . USER_FOUNDER . ')' .
+			" ORDER BY CASE m.member_role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END, m.joined_at ASC";
 		$result = $this->db->sql_query_limit($sql, $limit);
 		$members = [];
 		while ($row = $this->db->sql_fetchrow($result))
