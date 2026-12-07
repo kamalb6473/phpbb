@@ -1368,17 +1368,17 @@ if ($request->is_set_post('submit_reputation'))
 	$reputation_post_id = $request->variable('reputation_post_id', 0);
 	$reputation_points = $request->variable('reputation_points', 0);
 	$reputation_reason = $request->variable('reputation_reason', '', true);
-	/** @var \\phpbb\\reputation\\manager $reputation_manager */
+	/** @var \phpbb\reputation\manager $reputation_manager */
 	$reputation_manager = $phpbb_container->get('reputation.manager');
 	try
 	{
 		$reputation_manager->record_for_post($reputation_post_id, $topic_id, $reputation_points, $reputation_reason);
 	}
-	catch (\\RuntimeException $exception)
+	catch (\RuntimeException $exception)
 	{
 		trigger_error($exception->getMessage());
 	}
-	catch (\\InvalidArgumentException $exception)
+	catch (\InvalidArgumentException $exception)
 	{
 		trigger_error($exception->getMessage());
 	}
