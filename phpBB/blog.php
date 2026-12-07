@@ -105,6 +105,56 @@ else if ($mode === 'view')
 		trigger_error('BLOG_ENTRY_NOT_FOUND');
 	}
 
+	$comment_error = '';
+	$is_owner = (int) $entry['user_id'] === (int) $user->data['user_id'];
+	add_form_key('blog_view');
+
+	if ($request->is_set_post('add_comment'))
+	{
+		$comment_body = $request->variable('comment_body', '', true);
+		if (!check_form_key('blog_view'))
+		{
+			$comment_error = $user->lang['FORM_INVALID'];
+		}
+		else
+		{
+			try
+			{
+				$blog_manager->add_comment($entry_id, $comment_body);
+				redirect(append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=view&e=' . $entry_id));
+			}
+			catch (\\InvalidArgumentException $exception)
+			{
+				$comment_error = $user->lang['BLOG_INVALID_COMMENT'];
+			}
+			catch (\\RuntimeException $exception)
+			{
+				$comment_error = $user->lang['BLOG_COMMENT_NOT_ALLOWED'];
+			}
+		}
+	}
+	else if ($request->is_set_post('moderate_comment'))
+	{
+		$comment_id = $request->variable('comment_id', 0);
+		$status = $request->variable('comment_status', 'hidden');
+		if (!check_form_key('blog_view'))
+		{
+			$comment_error = $user->lang['FORM_INVALID'];
+		}
+		else
+		{
+			try
+			{
+				$blog_manager->moderate_comment($entry_id, $comment_id, $status);
+				redirect(append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=view&e=' . $entry_id));
+			}
+			catch (\\RuntimeException $exception)
+			{
+				$comment_error = $user->lang['BLOG_COMMENT_MODERATION_NOT_ALLOWED'];
+			}
+		}
+	}
+
 	$page_title = $entry['title'];
 	$template->assign_vars([
 		'PAGE_TITLE' => utf8_htmlspecialchars($page_title),
@@ -114,9 +164,25 @@ else if ($mode === 'view')
 		'U_BLOG_AUTHOR' => ((int) $entry['user_id'] > 1) ? get_username_string('profile', (int) $entry['user_id'], $entry['username'], $entry['user_colour']) : '',
 		'BLOG_DATE' => $user->format_date((int) $entry['updated_at']),
 		'U_BLOG' => $base_url,
-		'U_BLOG_EDIT' => ((int) $entry['user_id'] === (int) $user->data['user_id'] && $auth->acl_get('u_blog')) ? append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=write&e=' . (int) $entry['entry_id']) : '',
+		'U_BLOG_EDIT' => ($is_owner && $auth->acl_get('u_blog')) ? append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=write&e=' . (int) $entry['entry_id']) : '',
+		'U_BLOG_COMMENT' => append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=view&e=' . (int) $entry['entry_id']),
+		'S_BLOG_CAN_COMMENT' => ((int) $user->data['user_id'] > 1 && $auth->acl_get('u_blog')),
+		'S_BLOG_OWNER' => $is_owner,
+		'BLOG_COMMENT_ERROR' => $comment_error,
 		'S_BLOG_VIEW' => true,
 	]);
+
+	foreach ($blog_manager->get_comments($entry_id) as $comment)
+	{
+		$template->assign_block_vars('blog_comment', [
+			'BODY' => nl2br(utf8_htmlspecialchars($comment['body'])),
+			'AUTHOR' => utf8_htmlspecialchars($comment['username'] ?: $user->lang['GUEST']),
+			'U_AUTHOR' => ((int) $comment['user_id'] > 1) ? get_username_string('profile', (int) $comment['user_id'], $comment['username'], $comment['user_colour']) : '',
+			'DATE' => $user->format_date((int) $comment['created_at']),
+			'ID' => (int) $comment['comment_id'],
+			'STATUS' => $comment['comment_status'],
+		]);
+	}
 }
 else if ($mode === 'list')
 {
