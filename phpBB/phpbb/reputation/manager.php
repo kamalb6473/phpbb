@@ -108,16 +108,16 @@ class manager
 	/**
 	 * Return members ranked by their net reputation score.
 	 *
-	 * @return array<int, array{user_id: int, username: string, reputation_score: int}>
+	 * @return array<int, array{user_id: int, username: string, user_colour: string, reputation_score: int}>
 	 */
 	public function get_leaderboard(int $limit = 20): array
 	{
 		$limit = max(1, min(100, $limit));
-		$sql = 'SELECT u.user_id, u.username, COALESCE(SUM(r.points), 0) AS reputation_score
+		$sql = 'SELECT u.user_id, u.username, u.user_colour, COALESCE(SUM(r.points), 0) AS reputation_score
 			FROM ' . $this->users_table . ' u
 			INNER JOIN ' . $this->entries_table . ' r ON r.user_id = u.user_id
 			WHERE u.user_id > 1
-			GROUP BY u.user_id, u.username
+			GROUP BY u.user_id, u.username, u.user_colour
 			ORDER BY reputation_score DESC, u.user_id ASC';
 		$result = $this->db->sql_query_limit($sql, $limit);
 		$members = [];
@@ -126,6 +126,7 @@ class manager
 			$members[] = [
 				'user_id' => (int) $row['user_id'],
 				'username' => (string) $row['username'],
+				'user_colour' => (string) $row['user_colour'],
 				'reputation_score' => (int) $row['reputation_score'],
 			];
 		}
@@ -145,7 +146,7 @@ class manager
 			return [];
 		}
 		$limit = max(1, min(100, $limit));
-		$sql = 'SELECT r.actor_id, u.username AS actor_username, r.source_type, r.source_id, r.points, r.reason, r.entry_time
+		$sql = 'SELECT r.actor_id, u.username AS actor_username, u.user_colour AS actor_colour, r.source_type, r.source_id, r.points, r.reason, r.entry_time
 			FROM ' . $this->entries_table . ' r
 			LEFT JOIN ' . $this->users_table . ' u ON u.user_id = r.actor_id
 			WHERE r.user_id = ' . (int) $user_id . '
