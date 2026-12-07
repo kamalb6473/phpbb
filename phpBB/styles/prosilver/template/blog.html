@@ -46,6 +46,50 @@
 		<p><a href="{U_BLOG}">{L_BLOG_BACK_TO_INDEX}</a></p>
 	</div>
 </div>
+
+<div class="panel">
+	<div class="inner">
+		<h3>{L_BLOG_COMMENTS}</h3>
+		<!-- IF BLOG_COMMENT_ERROR --><div class="errorbox"><p>{BLOG_COMMENT_ERROR}</p></div><!-- ENDIF -->
+		<!-- BEGIN blog_comment -->
+		<div class="post">
+			<p class="author">{L_BLOG_BY} <!-- IF blog_comment.U_AUTHOR --><a href="{blog_comment.U_AUTHOR}">{blog_comment.AUTHOR}</a><!-- ELSE -->{blog_comment.AUTHOR}<!-- ENDIF --> · {blog_comment.DATE}<!-- IF S_BLOG_OWNER --> · {blog_comment.STATUS}<!-- ENDIF --></p>
+			<div class="content">{blog_comment.BODY}</div>
+			<!-- IF S_BLOG_OWNER -->
+			<form method="post" action="{U_BLOG_COMMENT}">
+				<input type="hidden" name="comment_id" value="{blog_comment.ID}" />
+				<!-- IF blog_comment.STATUS == 'visible' -->
+				<input type="hidden" name="comment_status" value="hidden" />
+				<input type="submit" name="moderate_comment" value="{L_BLOG_HIDE_COMMENT}" class="button2" />
+				<!-- ELSE -->
+				<input type="hidden" name="comment_status" value="visible" />
+				<input type="submit" name="moderate_comment" value="{L_BLOG_RESTORE_COMMENT}" class="button2" />
+				<!-- ENDIF -->
+				{S_FORM_TOKEN}
+			</form>
+			<!-- ENDIF -->
+		</div>
+		<!-- BEGINELSE -->
+		<p>{L_BLOG_NO_COMMENTS}</p>
+		<!-- END blog_comment -->
+		<!-- IF S_BLOG_CAN_COMMENT -->
+		<form method="post" action="{U_BLOG_COMMENT}">
+			<fieldset>
+				<dl>
+					<dt><label for="comment_body">{L_BLOG_ADD_COMMENT}{L_COLON}</label></dt>
+					<dd><textarea name="comment_body" id="comment_body" rows="5" cols="76" class="inputbox"></textarea></dd>
+				</dl>
+			</fieldset>
+			<fieldset class="submit-buttons">
+				<input type="submit" name="add_comment" value="{L_SUBMIT}" class="button1" />
+				{S_FORM_TOKEN}
+			</fieldset>
+		</form>
+		<!-- ELSE -->
+		<p>{L_BLOG_LOGIN_TO_COMMENT}</p>
+		<!-- ENDIF -->
+	</div>
+</div>
 <!-- ELSE -->
 <!-- IF U_BLOG_NEW --><p class="action-bar"><a class="button1" href="{U_BLOG_NEW}">{L_BLOG_NEW_ENTRY}</a></p><!-- ENDIF -->
 <div class="panel bg1">
