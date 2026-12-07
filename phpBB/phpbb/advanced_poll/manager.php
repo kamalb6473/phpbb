@@ -427,11 +427,11 @@ class manager
 
 		if (!$row || !$this->auth->acl_get('f_read', (int) $row['forum_id']))
 		{
-			throw new \\RuntimeException('Topic not found or not readable.');
+			throw new \RuntimeException('Topic not found or not readable.');
 		}
 		if ((int) $row['topic_status'] === ITEM_LOCKED || (int) $row['forum_status'] === ITEM_LOCKED)
 		{
-			throw new \\RuntimeException('Polls cannot be created or changed in a locked topic or forum.');
+			throw new \RuntimeException('Polls cannot be created or changed in a locked topic or forum.');
 		}
 		return (int) $row['forum_id'];
 	}
