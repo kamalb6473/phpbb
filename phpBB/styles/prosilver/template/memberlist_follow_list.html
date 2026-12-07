@@ -1,0 +1,22 @@
+<!-- INCLUDE overall_header.html -->
+
+<h2 class="memberlist-title">{PAGE_TITLE}</h2>
+<div class="panel bg1">
+	<div class="inner">
+		<ul class="topiclist">
+			<!-- BEGIN follow_member -->
+			<li class="row">
+				<div class="list-inner">
+					<a href="{follow_member.U_PROFILE}"><!-- IF follow_member.USER_COLOUR --><span style="color: #{follow_member.USER_COLOUR};"><!-- ENDIF -->{follow_member.USERNAME}<!-- IF follow_member.USER_COLOUR --></span><!-- ENDIF --></a>
+					<span class="responsive-show">{follow_member.FOLLOWED_AT}</span>
+				</div>
+			</li>
+			<!-- BEGINELSE -->
+			<li class="row"><div class="list-inner">{L_MEMBER_FOLLOW_LIST_EMPTY}</div></li>
+			<!-- END follow_member -->
+		</ul>
+	</div>
+</div>
+
+<!-- INCLUDE jumpbox.html -->
+<!-- INCLUDE overall_footer.html -->
