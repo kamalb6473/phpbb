@@ -343,6 +343,22 @@ class manager
 		return $voters;
 	}
 
+	/**
+	 * Retrieve the enhanced poll attached to a topic, including live results.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function get_for_topic(int $topic_id): ?array
+	{
+		$this->assert_topic_readable($topic_id);
+		$sql = 'SELECT poll_id FROM ' . $this->polls_table . ' WHERE topic_id = ' . (int) $topic_id;
+		$result = $this->db->sql_query($sql);
+		$poll_id = (int) $this->db->sql_fetchfield('poll_id', 0, $result);
+		$this->db->sql_freeresult($result);
+
+		return $poll_id > 0 ? $this->get_results($poll_id) : null;
+	}
+
 	protected function get_poll(int $poll_id): array
 	{
 		if ($poll_id < 1)
