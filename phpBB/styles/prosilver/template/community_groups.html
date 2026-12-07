@@ -1,0 +1,117 @@
+<!-- INCLUDE overall_header.html -->
+
+<h2 class="memberlist-title">{PAGE_TITLE}</h2>
+
+<!-- IF S_COMMUNITY_MESSAGE -->
+<div class="panel bg2"><div class="inner"><p>{COMMUNITY_MESSAGE}</p></div></div>
+<!-- ENDIF -->
+
+<!-- IF S_VIEW_GROUP -->
+<div class="panel bg1">
+	<div class="inner">
+		<h3>{GROUP_NAME}</h3>
+		<p>{GROUP_DESCRIPTION}</p>
+		<p>{L_COMMUNITY_MEMBERS}: {GROUP_MEMBER_COUNT} · {GROUP_VISIBILITY} · {GROUP_JOIN_POLICY}</p>
+		<!-- IF S_GROUP_MEMBER --><p>{L_COMMUNITY_YOU_ARE_MEMBER}</p><!-- ENDIF -->
+		<!-- IF S_GROUP_PENDING --><p>{L_COMMUNITY_MEMBERSHIP_PENDING}</p><!-- ENDIF -->
+		<!-- IF S_CAN_JOIN_GROUP -->
+		<form method="post" action="{U_COMMUNITY}">
+			<input type="hidden" name="form_token" value="{S_FORM_TOKEN}" />
+			<input type="hidden" name="group_id" value="{GROUP_ID}" />
+			<button class="button1" type="submit" name="community_action" value="join">{L_COMMUNITY_JOIN_GROUP}</button>
+		</form>
+		<!-- ENDIF -->
+		<!-- IF S_CAN_LEAVE_GROUP -->
+		<form method="post" action="{U_COMMUNITY}">
+			<input type="hidden" name="form_token" value="{S_FORM_TOKEN}" />
+			<input type="hidden" name="group_id" value="{GROUP_ID}" />
+			<button class="button2" type="submit" name="community_action" value="leave">{L_COMMUNITY_LEAVE_GROUP}</button>
+		</form>
+		<!-- ENDIF -->
+	</div>
+</div>
+
+<div class="panel bg1">
+	<div class="inner">
+		<h3>{L_COMMUNITY_MEMBERS}</h3>
+		<ul>
+			<!-- BEGIN group_member -->
+			<li><a href="{group_member.U_PROFILE}">{group_member.USERNAME}</a> — {group_member.ROLE}
+				<!-- IF S_GROUP_MODERATOR and group_member.S_CAN_MANAGE -->
+				<form method="post" action="{U_COMMUNITY}" style="display:inline">
+					<input type="hidden" name="form_token" value="{S_FORM_TOKEN}" />
+					<input type="hidden" name="group_id" value="{GROUP_ID}" />
+					<input type="hidden" name="member_id" value="{group_member.USER_ID}" />
+					<!-- IF group_member.S_MEMBER_MODERATOR -->
+					<button type="submit" class="button2" name="community_action" value="make_member">{L_COMMUNITY_MAKE_MEMBER}</button>
+					<!-- ELSE -->
+					<button type="submit" class="button2" name="community_action" value="make_moderator">{L_COMMUNITY_MAKE_MODERATOR}</button>
+					<!-- ENDIF -->
+					<button type="submit" class="button2" name="community_action" value="remove">{L_COMMUNITY_REMOVE_MEMBER}</button>
+				</form>
+				<!-- ENDIF -->
+			</li>
+			<!-- END group_member -->
+		</ul>
+	</div>
+</div>
+
+<!-- IF S_SHOW_PENDING_MEMBERS -->
+<div class="panel bg2">
+	<div class="inner">
+		<h3>{L_COMMUNITY_PENDING_MEMBERS}</h3>
+		<ul>
+			<!-- BEGIN pending_member -->
+			<li><a href="{pending_member.U_PROFILE}">{pending_member.USERNAME}</a>
+				<form method="post" action="{U_COMMUNITY}" style="display:inline">
+					<input type="hidden" name="form_token" value="{S_FORM_TOKEN}" />
+					<input type="hidden" name="group_id" value="{GROUP_ID}" />
+					<input type="hidden" name="member_id" value="{pending_member.USER_ID}" />
+					<button type="submit" class="button1" name="community_action" value="approve">{L_COMMUNITY_APPROVE_MEMBER}</button>
+					<button type="submit" class="button2" name="community_action" value="remove">{L_COMMUNITY_DECLINE_MEMBER}</button>
+				</form>
+			</li>
+			<!-- END pending_member -->
+		</ul>
+	</div>
+</div>
+<!-- ENDIF -->
+
+<!-- ELSEIF S_CREATE_GROUP -->
+<div class="panel bg1">
+	<div class="inner">
+		<form method="post" action="{U_COMMUNITY}">
+			<input type="hidden" name="form_token" value="{S_FORM_TOKEN}" />
+			<input type="hidden" name="community_action" value="create" />
+			<fieldset>
+				<dl><dt><label for="group_name">{L_COMMUNITY_GROUP_NAME}</label></dt><dd><input type="text" name="group_name" id="group_name" maxlength="120" required /></dd></dl>
+				<dl><dt><label for="group_description">{L_COMMUNITY_GROUP_DESCRIPTION}</label></dt><dd><textarea name="group_description" id="group_description" rows="6" maxlength="5000"></textarea></dd></dl>
+				<dl><dt><label for="visibility">{L_COMMUNITY_VISIBILITY}</label></dt><dd><select name="visibility" id="visibility"><option value="public">{L_COMMUNITY_VISIBILITY_PUBLIC}</option><option value="members">{L_COMMUNITY_VISIBILITY_MEMBERS}</option><option value="private">{L_COMMUNITY_VISIBILITY_PRIVATE}</option></select></dd></dl>
+				<dl><dt><label for="join_policy">{L_COMMUNITY_JOIN_POLICY}</label></dt><dd><select name="join_policy" id="join_policy"><option value="open">{L_COMMUNITY_JOIN_OPEN}</option><option value="approval">{L_COMMUNITY_JOIN_APPROVAL}</option><option value="invite">{L_COMMUNITY_JOIN_INVITE}</option></select></dd></dl>
+				<p><button type="submit" class="button1">{L_CREATE_COMMUNITY_GROUP}</button></p>
+			</fieldset>
+		</form>
+	</div>
+</div>
+<!-- ELSE -->
+<!-- IF S_CAN_CREATE_GROUP -->
+<p><a class="button1" href="{U_COMMUNITY}&amp;mode=create">{L_CREATE_COMMUNITY_GROUP}</a></p>
+<!-- ENDIF -->
+<div class="panel bg1">
+	<div class="inner">
+		<h3>{L_COMMUNITY_GROUPS}</h3>
+		<!-- BEGIN community_group -->
+		<div class="post">
+			<h3><a href="{community_group.U_VIEW}">{community_group.GROUP_NAME}</a></h3>
+			<p>{community_group.GROUP_DESCRIPTION}</p>
+			<p>{L_COMMUNITY_MEMBERS}: {community_group.MEMBER_COUNT} · {community_group.VISIBILITY} · {community_group.JOIN_POLICY}</p>
+		</div>
+		<!-- BEGINELSE -->
+		<p>{L_COMMUNITY_NO_GROUPS}</p>
+		<!-- END community_group -->
+	</div>
+</div>
+<!-- ENDIF -->
+
+<!-- INCLUDE jumpbox.html -->
+<!-- INCLUDE overall_footer.html -->
