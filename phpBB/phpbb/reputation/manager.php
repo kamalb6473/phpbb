@@ -104,7 +104,7 @@ class manager
 	{
 		if ($post_id < 1 || $topic_id < 1)
 		{
-			throw new \\InvalidArgumentException('Invalid post.');
+			throw new \InvalidArgumentException('Invalid post.');
 		}
 
 		$sql = 'SELECT poster_id
@@ -117,7 +117,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$post)
 		{
-			throw new \\InvalidArgumentException('The post is not available for reputation awards.');
+			throw new \InvalidArgumentException('The post is not available for reputation awards.');
 		}
 
 		$this->record((int) $post['poster_id'], $points, 'post', $post_id, $reason);
