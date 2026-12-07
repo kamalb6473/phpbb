@@ -37,6 +37,9 @@ class manager
 	/** @var string */
 	protected $users_table;
 
+	/** @var string */
+	protected $posts_table;
+
 	public function __construct(driver_interface $db, auth $auth, user $user, string $table_prefix)
 	{
 		$this->db = $db;
@@ -44,6 +47,7 @@ class manager
 		$this->user = $user;
 		$this->entries_table = $table_prefix . 'reputation_entries';
 		$this->users_table = $table_prefix . 'users';
+		$this->posts_table = $table_prefix . 'posts';
 	}
 
 	/**
@@ -85,6 +89,38 @@ class manager
 		];
 		$sql = 'INSERT INTO ' . $this->entries_table . ' ' . $this->db->sql_build_array('INSERT', $sql_ary);
 		$this->db->sql_query($sql);
+	}
+
+	/**
+	 * Award or deduct reputation for the author of an approved post.
+	 *
+	 * The post is looked up server-side so a submitted form cannot choose
+	 * an arbitrary recipient. The post ID is also the idempotency source.
+	 *
+	 * @throws \\RuntimeException
+	 * @throws \\InvalidArgumentException
+	 */
+	public function record_for_post(int $post_id, int $topic_id, int $points, string $reason): void
+	{
+		if ($post_id < 1 || $topic_id < 1)
+		{
+			throw new \\InvalidArgumentException('Invalid post.');
+		}
+
+		$sql = 'SELECT poster_id
+			FROM ' . $this->posts_table . '
+			WHERE post_id = ' . (int) $post_id . '
+				AND topic_id = ' . (int) $topic_id . '
+				AND post_visibility = 1';
+		$result = $this->db->sql_query($sql);
+		$post = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$post)
+		{
+			throw new \\InvalidArgumentException('The post is not available for reputation awards.');
+		}
+
+		$this->record((int) $post['poster_id'], $points, 'post', $post_id, $reason);
 	}
 
 	/**
