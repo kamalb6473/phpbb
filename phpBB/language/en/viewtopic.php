@@ -38,6 +38,9 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'POST_REACTIONS' => 'Post reactions',
+	'REPUTATION_REASON' => 'Reason (optional)',
+	'GIVE_REPUTATION' => 'Give +1 reputation',
+	'REMOVE_REPUTATION_POINT' => 'Give -1 reputation',
 	'REACT_LIKE' => 'Like',
 	'REACT_LOVE' => 'Love',
 	'REACT_LAUGH' => 'Laugh',
