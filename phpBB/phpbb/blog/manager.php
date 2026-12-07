@@ -193,7 +193,7 @@ class manager
 		if (!$entry || (int) $entry['user_id'] !== (int) $this->user->data['user_id'] ||
 			!in_array($status, ['visible', 'hidden'], true))
 		{
-			throw new \\RuntimeException('You cannot moderate this blog comment.');
+			throw new \RuntimeException('You cannot moderate this blog comment.');
 		}
 		$sql = 'UPDATE ' . $this->comments_table . "
 			SET comment_status = '" . $this->db->sql_escape($status) . "'
