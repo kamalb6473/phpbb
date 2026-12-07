@@ -83,7 +83,15 @@ class native_blogs extends migration
 	public function update_data(): array
 	{
 		return [
-			['permission.add', ['u_blog']],
+			['permission.add', ['u_blog', true]],
+			['if', [
+				['permission.role_exists', ['ROLE_USER_FULL']],
+				['permission.permission_set', ['ROLE_USER_FULL', 'u_blog']],
+			]],
+			['if', [
+				['permission.role_exists', ['ROLE_USER_STANDARD']],
+				['permission.permission_set', ['ROLE_USER_STANDARD', 'u_blog']],
+			]],
 		];
 	}
 
