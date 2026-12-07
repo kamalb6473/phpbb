@@ -38,6 +38,10 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, array(
 	'REPUTATION' => 'Reputation',
+	'ACHIEVEMENTS' => 'Achievements',
+	'ACHIEVEMENT_POINTS' => 'Points',
+	'ACHIEVEMENT_AWARDED' => 'Earned',
+
 	'REPUTATION_SCORE' => 'Score',
 	'REPUTATION_HISTORY' => 'Recent reputation activity',
 	'REPUTATION_AWARDED_BY' => 'by',
