@@ -1,0 +1,108 @@
+{% include 'overall_header.html' %}
+
+<a id="maincontent"></a>
+
+<h1>{{ lang('ACP_ACHIEVEMENTS') }}</h1>
+<p>{{ lang('ACP_ACHIEVEMENTS_EXPLAIN') }}</p>
+
+<h2>{{ S_EDIT_FORM ? lang('ACHIEVEMENT_EDIT') : lang('ACHIEVEMENT_CREATE') }}</h2>
+<form id="acp_achievements_definition" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<dl>
+			<dt><label for="achievement_id">{{ lang('ACHIEVEMENT_ID') ~ lang('COLON') }}</label><br><span>{{ lang('ACHIEVEMENT_ID_EXPLAIN') }}</span></dt>
+			<dd><input type="text" id="achievement_id" name="achievement_id" maxlength="40" value="{{ EDIT_ACHIEVEMENT_ID }}"{{ S_EDIT_FORM ? ' readonly' : '' }} required></dd>
+		</dl>
+		<dl>
+			<dt><label for="title_key">{{ lang('ACHIEVEMENT_TITLE_KEY') ~ lang('COLON') }}</label></dt>
+			<dd><input type="text" id="title_key" name="title_key" maxlength="100" value="{{ EDIT_TITLE_KEY }}" required></dd>
+		</dl>
+		<dl>
+			<dt><label for="description_key">{{ lang('ACHIEVEMENT_DESCRIPTION_KEY') ~ lang('COLON') }}</label></dt>
+			<dd><input type="text" id="description_key" name="description_key" maxlength="100" value="{{ EDIT_DESCRIPTION_KEY }}" required></dd>
+		</dl>
+		<dl>
+			<dt><label for="icon">{{ lang('ACHIEVEMENT_ICON') ~ lang('COLON') }}</label><br><span>{{ lang('ACHIEVEMENT_ICON_EXPLAIN') }}</span></dt>
+			<dd><input type="text" id="icon" name="icon" maxlength="100" value="{{ EDIT_ICON }}"></dd>
+		</dl>
+		<dl>
+			<dt><label for="points">{{ lang('ACHIEVEMENT_POINTS') ~ lang('COLON') }}</label></dt>
+			<dd><input type="number" id="points" name="points" min="0" max="1000" value="{{ EDIT_POINTS }}" required></dd>
+		</dl>
+	</fieldset>
+	<fieldset class="submit-buttons">
+		<input class="button1" type="submit" name="submit" value="{{ lang('SUBMIT') }}">
+		<input type="hidden" name="action" value="{{ S_EDIT_FORM ? 'edit' : 'create' }}">
+		{% if S_EDIT_FORM %}<a class="button2" href="{{ U_CANCEL_EDIT }}">{{ lang('CANCEL') }}</a>{% endif %}
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+<h2>{{ lang('ACHIEVEMENT_DEFINITIONS') }}</h2>
+<table class="table1 zebra-table">
+	<thead>
+		<tr>
+			<th>{{ lang('ACHIEVEMENT_ID') }}</th>
+			<th>{{ lang('ACHIEVEMENT_TITLE_KEY') }}</th>
+			<th>{{ lang('ACHIEVEMENT_POINTS') }}</th>
+			<th>{{ lang('ACHIEVEMENT_AWARD_COUNT') }}</th>
+			<th>{{ lang('STATUS') }}</th>
+			<th>{{ lang('ACTIONS') }}</th>
+		</tr>
+	</thead>
+	<tbody>
+		{% for achievement in achievements %}
+			<tr>
+				<td>{{ achievement.ID }}</td>
+				<td>{{ achievement.TITLE_KEY }}</td>
+				<td>{{ achievement.POINTS }}</td>
+				<td>{{ achievement.AWARD_COUNT }}</td>
+				<td>{{ achievement.ENABLED ? lang('ENABLED') : lang('DISABLED') }}</td>
+				<td>
+					<a href="{{ achievement.U_EDIT }}">{{ lang('EDIT') }}</a>
+					<form method="post" action="{{ U_ACTION }}" style="display:inline">
+						<input type="hidden" name="action" value="toggle">
+						<input type="hidden" name="achievement_id" value="{{ achievement.ID }}">
+						<input type="hidden" name="enabled" value="{{ achievement.NEXT_ENABLED }}">
+						<input class="button2" type="submit" name="submit" value="{{ achievement.ENABLED ? lang('DISABLE') : lang('ENABLE') }}">
+						{{ S_FORM_TOKEN }}
+					</form>
+					{% if achievement.AWARD_COUNT == 0 %}
+						<form method="post" action="{{ U_ACTION }}" style="display:inline">
+							<input type="hidden" name="action" value="delete">
+							<input type="hidden" name="achievement_id" value="{{ achievement.ID }}">
+							<input class="button2" type="submit" name="submit" value="{{ lang('DELETE') }}">
+							{{ S_FORM_TOKEN }}
+						</form>
+					{% endif %}
+				</td>
+			</tr>
+		{% else %}
+			<tr><td colspan="6">{{ lang('ACHIEVEMENT_NO_DEFINITIONS') }}</td></tr>
+		{% endfor %}
+	</tbody>
+</table>
+
+<h2>{{ lang('ACHIEVEMENT_MANUAL_AWARD') }}</h2>
+<form id="acp_achievements_award" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<dl>
+			<dt><label for="award_achievement_id">{{ lang('ACHIEVEMENT_ID') ~ lang('COLON') }}</label></dt>
+			<dd><select id="award_achievement_id" name="achievement_id" required>
+				{% for achievement in achievements %}
+					{% if achievement.ENABLED %}<option value="{{ achievement.ID }}">{{ achievement.ID }} ({{ achievement.TITLE_KEY }})</option>{% endif %}
+				{% endfor %}
+			</select></dd>
+		</dl>
+		<dl>
+			<dt><label for="target_user_id">{{ lang('ACHIEVEMENT_MEMBER_ID') ~ lang('COLON') }}</label><br><span>{{ lang('ACHIEVEMENT_MEMBER_ID_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="target_user_id" name="target_user_id" min="2" required></dd>
+		</dl>
+	</fieldset>
+	<fieldset class="submit-buttons">
+		<input type="hidden" name="action" value="award">
+		<input class="button1" type="submit" name="submit" value="{{ lang('ACHIEVEMENT_AWARD') }}">
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+{% include 'overall_footer.html' %}
