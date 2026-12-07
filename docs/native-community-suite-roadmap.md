@@ -27,7 +27,7 @@ This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, mi
 - [ ] Add an immutable points ledger and configurable points awarded by rules (the current definition's points field is not yet a complete points/rules engine).
 - [ ] Add richer badge presentation and automatic badge rules; the current service supports manual achievement awards.
 - [ ] Add rank definitions, thresholds, and automatic rank progression.
-- [ ] Add member achievement/badge display and achievement history. Existing earned badges remain queryable when a definition is disabled; disabling only prevents new awards.
+- [x] Display earned achievements on member profiles with localized title/description fallback, icon label, points, and earned date. (Profile history view; no separate all-definitions catalogue yet.) Existing earned badges remain queryable when a definition is disabled; disabling only prevents new awards.
 - [ ] Add leaderboard views (all-time and period-based).
 - [ ] Add per-rule and per-period earning caps, duplicate-event protection, and auditable manual adjustments.
 - [ ] Add permission checks and ACP descriptions for every management action.
