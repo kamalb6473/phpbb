@@ -1534,4 +1534,9 @@ $lang = array_merge($lang, array(
 	'COMMUNITY_ROLE_MODERATOR' => 'Moderator',
 	'COMMUNITY_ROLE_MEMBER' => 'Member',
 	'COMMUNITY_NO_GROUPS' => 'No community groups are available yet.',
+	'MEMBER_FOLLOWERS' => 'Followers',
+	'MEMBER_FOLLOWING' => 'Following',
+	'MEMBER_FOLLOWERS_TITLE' => 'Members following %s',
+	'MEMBER_FOLLOWING_TITLE' => 'Members followed by %s',
+	'MEMBER_FOLLOW_LIST_EMPTY' => 'No members are listed here yet.',
 ));
