@@ -241,6 +241,63 @@ class manager
 	}
 
 	/**
+	 * Award an enabled achievement from an internal event without requiring ACP permissions.
+	 *
+	 * The user/achievement primary key is the final duplicate-award safeguard. The
+	 * preliminary lookup keeps normal repeat event delivery inexpensive.
+	 *
+	 * @return bool True when a new award was inserted.
+	 */
+	public function award_automatically(int $target_user_id, string $achievement_id): bool
+	{
+		if ($target_user_id <= 1 || !preg_match('/^[a-z][a-z0-9_]{0,39}$/', $achievement_id))
+		{
+			return false;
+		}
+
+		$sql = 'SELECT user_id FROM ' . $this->users_table . '
+			WHERE user_id = ' . (int) $target_user_id . '
+				AND user_type IN (' . USER_NORMAL . ', ' . USER_FOUNDER . ')';
+		$result = $this->db->sql_query($sql);
+		$target = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$target)
+		{
+			return false;
+		}
+
+		$sql = 'SELECT achievement_id FROM ' . $this->definitions_table . "
+			WHERE achievement_id = '" . $this->db->sql_escape($achievement_id) . "' AND enabled = 1";
+		$result = $this->db->sql_query($sql);
+		$definition = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$definition)
+		{
+			return false;
+		}
+
+		$sql = 'SELECT user_id FROM ' . $this->awards_table . '
+			WHERE user_id = ' . (int) $target_user_id . "
+				AND achievement_id = '" . $this->db->sql_escape($achievement_id) . "'";
+		$result = $this->db->sql_query($sql);
+		$existing_award = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if ($existing_award)
+		{
+			return false;
+		}
+
+		$sql_ary = [
+			'user_id' => $target_user_id,
+			'achievement_id' => $achievement_id,
+			'awarded_time' => time(),
+			'awarded_by' => 0,
+		];
+		$this->db->sql_query('INSERT INTO ' . $this->awards_table . ' ' . $this->db->sql_build_array('INSERT', $sql_ary));
+		return true;
+	}
+
+	/**
 	 * Return a member's awarded achievements.
 	 *
 	 * @return array<int, array<string, mixed>>
