@@ -122,4 +122,135 @@ class manager
 		}
 		$this->db->sql_query("UPDATE " . $this->members_table . " SET membership_status = 'active' WHERE group_id = " . (int) $group_id . " AND user_id = " . (int) $member_id . " AND membership_status = 'pending'");
 	}
+	/**
+	 * Return a group only when its visibility permits the current viewer.
+	 */
+	public function get_group(int $group_id): array
+	{
+		if ($group_id < 1)
+		{
+			return [];
+		}
+		$viewer_id = (int) $this->user->data['user_id'];
+		$sql = 'SELECT g.*, (SELECT COUNT(*) FROM ' . $this->members_table . ' m
+				WHERE m.group_id = g.group_id AND m.membership_status = \'active\') AS member_count
+			FROM ' . $this->groups_table . ' g
+			WHERE g.group_id = ' . (int) $group_id;
+		$result = $this->db->sql_query($sql);
+		$group = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$group)
+		{
+			return [];
+		}
+		$membership = $this->get_membership($group_id, $viewer_id);
+		if ($group['visibility'] !== 'public' && !$membership && !$this->auth->acl_get('a_'))
+		{
+			return [];
+		}
+		return $group;
+	}
+
+	public function get_groups(int $limit = 50): array
+	{
+		$limit = max(1, min(100, $limit));
+		$viewer_id = (int) $this->user->data['user_id'];
+		$sql = 'SELECT g.*, (SELECT COUNT(*) FROM ' . $this->members_table . ' m
+				WHERE m.group_id = g.group_id AND m.membership_status = \'active\') AS member_count
+			FROM ' . $this->groups_table . ' g
+			WHERE g.visibility = \'public\'';
+		if ($viewer_id > 1)
+		{
+			$sql .= ' OR g.group_id IN (SELECT group_id FROM ' . $this->members_table . '
+				WHERE user_id = ' . $viewer_id . ' AND membership_status IN (\'active\', \'pending\'))';
+		}
+		$sql .= ' ORDER BY g.created_at DESC';
+		$result = $this->db->sql_query_limit($sql, $limit);
+		$groups = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$groups[] = $row;
+		}
+		$this->db->sql_freeresult($result);
+		return $groups;
+	}
+
+	public function get_membership(int $group_id, ?int $user_id = null): array
+	{
+		$user_id = $user_id ?? (int) $this->user->data['user_id'];
+		if ($group_id < 1 || $user_id <= 1)
+		{
+			return [];
+		}
+		$sql = 'SELECT member_role, membership_status, joined_at FROM ' . $this->members_table . '
+			WHERE group_id = ' . (int) $group_id . ' AND user_id = ' . (int) $user_id;
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		return $row ?: [];
+	}
+
+	public function get_members(int $group_id, string $status = 'active', int $limit = 100): array
+	{
+		if ($group_id < 1 || !in_array($status, ['active', 'pending'], true))
+		{
+			return [];
+		}
+		$limit = max(1, min(200, $limit));
+		$sql = 'SELECT u.user_id, u.username, u.user_colour, m.member_role, m.membership_status, m.joined_at
+			FROM ' . $this->members_table . ' m
+			INNER JOIN ' . $this->users_table . ' u ON u.user_id = m.user_id
+			WHERE m.group_id = ' . (int) $group_id . "
+				AND m.membership_status = '" . $this->db->sql_escape($status) . "'
+			ORDER BY CASE m.member_role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END, m.joined_at ASC";
+		$result = $this->db->sql_query_limit($sql, $limit);
+		$members = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$members[] = $row;
+		}
+		$this->db->sql_freeresult($result);
+		return $members;
+	}
+
+	public function can_moderate(int $group_id): bool
+	{
+		if ($this->auth->acl_get('a_'))
+		{
+			return true;
+		}
+		$membership = $this->get_membership($group_id);
+		return !empty($membership) && $membership['membership_status'] === 'active'
+			&& in_array($membership['member_role'], ['owner', 'moderator'], true);
+	}
+
+	public function update_member_role(int $group_id, int $member_id, string $role): void
+	{
+		if (!in_array($role, ['member', 'moderator'], true) || !$this->can_moderate($group_id))
+		{
+			throw new \\RuntimeException('You cannot change this member role.');
+		}
+		$target = $this->get_membership($group_id, $member_id);
+		if (!$target || $target['member_role'] === 'owner' || $member_id === (int) $this->user->data['user_id'] && !$this->auth->acl_get('a_'))
+		{
+			throw new \\RuntimeException('The selected member role cannot be changed.');
+		}
+		$this->db->sql_query('UPDATE ' . $this->members_table . " SET member_role = '" . $this->db->sql_escape($role) . "'
+			WHERE group_id = " . (int) $group_id . ' AND user_id = ' . (int) $member_id);
+	}
+
+	public function remove_member(int $group_id, int $member_id): void
+	{
+		if (!$this->can_moderate($group_id))
+		{
+			throw new \\RuntimeException('You cannot remove members from this group.');
+		}
+		$target = $this->get_membership($group_id, $member_id);
+		if (!$target || $target['member_role'] === 'owner')
+		{
+			throw new \\RuntimeException('The group owner cannot be removed.');
+		}
+		$this->db->sql_query('DELETE FROM ' . $this->members_table . ' WHERE group_id = ' . (int) $group_id . ' AND user_id = ' . (int) $member_id);
+	}
+
 }
