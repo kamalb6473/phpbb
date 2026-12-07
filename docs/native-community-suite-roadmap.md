@@ -23,9 +23,9 @@ This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, mi
 ### 2. Achievements, points, badges, and ranks
 - [x] Add the initial achievement service for defining achievements, manually awarding enabled achievements, and reading a member's awards.
 - [x] Add the ACP achievement definition/award workflow (list, create, edit, enable/disable, safe deletion of unused definitions, manual member awards).
-- [ ] Define achievement rule types and event triggers.
+- [x] Add automatic post-count milestone awards for enabled `first_post`, `posts_10`, and `posts_100` definitions via `core.submit_post_end`; only newly submitted approved posts that count toward member post totals qualify. These definitions are created by an administrator in ACP using the matching language keys.
 - [ ] Add an immutable points ledger and configurable points awarded by rules (the current definition's points field is not yet a complete points/rules engine).
-- [ ] Add richer badge presentation and automatic badge rules; the current service supports manual achievement awards.
+- [x] Add a post-count automatic badge rule listener; reaction and other activity-based automatic rules remain planned.
 - [ ] Add rank definitions, thresholds, and automatic rank progression.
 - [x] Display earned achievements on member profiles with localized title/description fallback, icon label, points, and earned date. (Profile history view; no separate all-definitions catalogue yet.) Existing earned badges remain queryable when a definition is disabled; disabling only prevents new awards.
 - [ ] Add leaderboard views (all-time and period-based).
@@ -127,3 +127,14 @@ Implemented on `feature/native-community-suite`:
 - Removed overlapping reaction/reputation table declarations from the advanced-poll migration so each foundation migration owns its own tables; the advanced-poll migration now depends on the shared reputation/achievement foundation.
 
 Verification: source files and branch head were inspected through GitHub. PHP lint, PHPUnit, migration execution, and live ACP/database checks have not been run in this session.
+
+
+## Development update — automatic post milestones
+
+- Added a separate internal award method so automatic awards do not bypass or weaken the ACP-only manual award method.
+- Registered an event subscriber on phpBB's `core.submit_post_end` hook, after the post transaction commits.
+- Awards are considered only for newly submitted approved posts whose stored `post_postcount` flag is set. Edits, unapproved posts, soft-deleted posts, guests, and forums that do not count posts are excluded.
+- Supported milestone definition IDs are `first_post`, `posts_10`, and `posts_100`. Administrators must create and enable these definitions in ACP. Suggested English language keys are `ACHIEVEMENT_FIRST_POST`, `ACHIEVEMENT_FIRST_POST_DESC`, `ACHIEVEMENT_POSTS_10`, `ACHIEVEMENT_POSTS_10_DESC`, `ACHIEVEMENT_POSTS_100`, and `ACHIEVEMENT_POSTS_100_DESC`.
+- Duplicate checks use the existing user/achievement primary key as the database-level uniqueness constraint; repeated event delivery is ignored by the pre-insert lookup.
+
+Verification: source and event contract were inspected. PHP lint, PHPUnit, database concurrency tests, and live event execution have not been run.
