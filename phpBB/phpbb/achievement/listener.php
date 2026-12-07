@@ -28,16 +28,20 @@ class listener implements EventSubscriberInterface
 	/** @var manager */
 	protected $manager;
 
+	/** @var user */
+	protected $user;
+
 	/** @var string */
 	protected $posts_table;
 
 	/** @var string */
 	protected $users_table;
 
-	public function __construct(driver_interface $db, manager $manager, string $table_prefix)
+	public function __construct(driver_interface $db, manager $manager, user $user, string $table_prefix)
 	{
 		$this->db = $db;
 		$this->manager = $manager;
+		$this->user = $user;
 		$this->posts_table = $table_prefix . 'posts';
 		$this->users_table = $table_prefix . 'users';
 	}
@@ -64,7 +68,7 @@ class listener implements EventSubscriberInterface
 
 		$post = $event_data['data'];
 		$post_id = isset($post['post_id']) ? (int) $post['post_id'] : 0;
-		$user_id = isset($post['poster_id']) ? (int) $post['poster_id'] : 0;
+		$user_id = (int) $this->user->data['user_id'];
 		if ($post_id <= 0 || $user_id <= 1)
 		{
 			return;
