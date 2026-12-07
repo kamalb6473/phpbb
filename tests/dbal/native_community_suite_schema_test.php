@@ -19,6 +19,11 @@ class phpbb_dbal_native_community_suite_schema_test extends phpbb_database_test_
 	/** @var string */
 	protected $table_prefix;
 
+	public function getDataSet()
+	{
+		return new PHPUnit\DbUnit\DataSet\DefaultDataSet();
+	}
+
 	protected function setUp(): void
 	{
 		global $table_prefix;
