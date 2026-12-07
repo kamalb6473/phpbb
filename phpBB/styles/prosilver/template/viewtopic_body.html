@@ -393,6 +393,7 @@
 				<!-- IF postrow.S_CAN_REACT -->
 				<form method="post" action="{U_VIEW_TOPIC}#p{postrow.POST_ID}" class="reaction-form">
 					<input type="hidden" name="reaction_post_id" value="{postrow.POST_ID}" />
+					<input type="hidden" name="submit_reaction" value="1" />
 					<button type="submit" name="reaction_type" value="like">{L_REACT_LIKE}</button>
 					<button type="submit" name="reaction_type" value="love">{L_REACT_LOVE}</button>
 					<button type="submit" name="reaction_type" value="laugh">{L_REACT_LAUGH}</button>
