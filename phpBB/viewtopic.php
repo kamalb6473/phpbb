@@ -1268,11 +1268,11 @@ if ($advanced_poll)
 		{
 			$advanced_poll_manager->vote((int) $advanced_poll['poll_id'], $advanced_poll_options);
 		}
-		catch (\\RuntimeException $exception)
+		catch (\RuntimeException $exception)
 		{
 			trigger_error($exception->getMessage());
 		}
-		catch (\\InvalidArgumentException $exception)
+		catch (\InvalidArgumentException $exception)
 		{
 			trigger_error($exception->getMessage());
 		}
@@ -1342,11 +1342,11 @@ if ($request->is_set_post('submit_reaction') || $request->is_set_post('remove_re
 			$reaction_manager->react($reaction_post_id, $request->variable('reaction_type', ''));
 		}
 	}
-	catch (\\RuntimeException $exception)
+	catch (\RuntimeException $exception)
 	{
 		trigger_error($exception->getMessage());
 	}
-	catch (\\InvalidArgumentException $exception)
+	catch (\InvalidArgumentException $exception)
 	{
 		trigger_error($exception->getMessage());
 	}
