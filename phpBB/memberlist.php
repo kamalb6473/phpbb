@@ -185,6 +185,40 @@ switch ($mode)
 
 		$user_id = (int) $member['user_id'];
 
+		// Follow relationships are changed only through a validated POST request.
+		$follow_manager = $phpbb_container->get('member_follow.manager');
+		$follow_counts = $follow_manager->get_counts($user_id);
+		$is_following = ($user->data['is_registered'] && $user_id !== (int) $user->data['user_id'])
+			? $follow_manager->is_following($user_id) : false;
+		$can_follow = ($user->data['is_registered'] && $user_id !== (int) $user->data['user_id'] && $auth->acl_get('u_follow_members'));
+		add_form_key('member_follow');
+		if ($can_follow && $request->is_set_post('follow_action'))
+		{
+			if (!check_form_key('member_follow'))
+			{
+				trigger_error('FORM_INVALID');
+			}
+			$follow_action = $request->variable('follow_action', '');
+			if ($follow_action === 'follow')
+			{
+				if ($follow_manager->follow($user_id))
+				{
+					/** @var \\phpbb\\notification\\manager $notification_manager */
+					$notification_manager = $phpbb_container->get('notification_manager');
+					$notification_manager->add_notifications('notification.type.member_follow', [
+						'user_id' => $user_id,
+						'follower_id' => (int) $user->data['user_id'],
+					]);
+				}
+			}
+			else if ($follow_action === 'unfollow')
+			{
+				$follow_manager->unfollow($user_id);
+			}
+			redirect(append_sid("{$phpbb_root_path}memberlist.$phpEx", 'mode=viewprofile&u=' . $user_id));
+		}
+
+
 		// Get group memberships
 		// Also get visiting user's groups to determine hidden group memberships if necessary.
 		$auth_hidden_groups = ($user_id === (int) $user->data['user_id'] || $auth->acl_gets('a_group', 'a_groupadd', 'a_groupdel')) ? true : false;
@@ -433,6 +467,11 @@ switch ($mode)
 		// Define the main array of vars to assign to memberlist_view.html
 		$template_ary = array(
 			'REPUTATION_SCORE' => $reputation_score,
+			'FOLLOWER_COUNT' => $follow_counts['followers'],
+			'FOLLOWING_COUNT' => $follow_counts['following'],
+			'S_CAN_FOLLOW' => $can_follow,
+			'S_IS_FOLLOWING' => $is_following,
+			'U_FOLLOW_ACTION' => append_sid("{$phpbb_root_path}memberlist.$phpEx", 'mode=viewprofile&u=' . $user_id),
 			'U_REPUTATION_LEADERBOARD' => append_sid("{$phpbb_root_path}memberlist.$phpEx", 'mode=reputation'),
 			'S_REPUTATION_HISTORY' => !empty($reputation_history),
 			'L_POSTS_IN_QUEUE'			=> $user->lang('NUM_POSTS_IN_QUEUE', $member['posts_in_queue']),
