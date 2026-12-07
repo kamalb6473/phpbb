@@ -390,6 +390,18 @@
 				<!-- IF postrow.REACTION_CARE_COUNT --><span class="reaction-count">{L_REACT_CARE}: {postrow.REACTION_CARE_COUNT}</span><!-- ENDIF -->
 				<!-- IF postrow.REACTION_THANKS_COUNT --><span class="reaction-count">{L_REACT_THANKS}: {postrow.REACTION_THANKS_COUNT}</span><!-- ENDIF -->
 				<!-- IF postrow.MY_REACTION --><span class="my-reaction">{L_YOUR_REACTION}: {postrow.MY_REACTION}</span><!-- ENDIF -->
+				<!-- IF postrow.S_CAN_REACT -->
+				<form method="post" action="{U_VIEW_TOPIC}#p{postrow.POST_ID}" class="reaction-form">
+					<input type="hidden" name="reaction_post_id" value="{postrow.POST_ID}" />
+					<button type="submit" name="reaction_type" value="like">{L_REACT_LIKE}</button>
+					<button type="submit" name="reaction_type" value="love">{L_REACT_LOVE}</button>
+					<button type="submit" name="reaction_type" value="laugh">{L_REACT_LAUGH}</button>
+					<button type="submit" name="reaction_type" value="care">{L_REACT_CARE}</button>
+					<button type="submit" name="reaction_type" value="thanks">{L_REACT_THANKS}</button>
+					<button type="submit" name="remove_reaction" value="1">{L_REMOVE_REACTION}</button>
+					{S_FORM_TOKEN}
+				</form>
+				<!-- ENDIF -->
 			</div>
 			<!-- ENDIF -->
 
