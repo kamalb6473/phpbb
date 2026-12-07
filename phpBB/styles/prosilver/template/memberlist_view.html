@@ -5,6 +5,7 @@
 <!-- EVENT memberlist_view_content_prepend -->
 
 <form method="post" action="{S_PROFILE_ACTION}" id="viewprofile">
+	<input type="hidden" name="form_token" value="{S_FORM_TOKEN}" />
 <div class="panel bg1">
 	<div class="inner">
 		<dl class="left-box avatar-rank-container">
@@ -26,14 +27,11 @@
 			<!-- IF U_SWITCH_PERMISSIONS --> [ <a href="{U_SWITCH_PERMISSIONS}">{L_USE_PERMISSIONS}</a> ]<!-- ENDIF -->
 			<!-- IF S_CAN_FOLLOW -->
 				<dd class="member-follow-controls">
-					<form method="post" action="{U_FOLLOW_ACTION}">
-						<input type="hidden" name="form_token" value="{S_FORM_TOKEN}" />
-						<!-- IF S_IS_FOLLOWING -->
-							<button type="submit" class="button2" name="follow_action" value="unfollow">{L_UNFOLLOW_MEMBER}</button>
-						<!-- ELSE -->
-							<button type="submit" class="button1" name="follow_action" value="follow">{L_FOLLOW_MEMBER}</button>
-						<!-- ENDIF -->
-					</form>
+					<!-- IF S_IS_FOLLOWING -->
+						<button type="submit" formaction="{U_FOLLOW_ACTION}" formmethod="post" class="button2" name="follow_action" value="unfollow">{L_UNFOLLOW_MEMBER}</button>
+					<!-- ELSE -->
+						<button type="submit" formaction="{U_FOLLOW_ACTION}" formmethod="post" class="button1" name="follow_action" value="follow">{L_FOLLOW_MEMBER}</button>
+					<!-- ENDIF -->
 				</dd>
 			<!-- ENDIF -->
 			<dd class="member-follow-counts">{L_MEMBER_FOLLOW_COUNTS}: {FOLLOWER_COUNT} · {FOLLOWING_COUNT}</dd>
