@@ -19,7 +19,11 @@ class acp_achievements_info
 			'filename' => 'acp_achievements',
 			'title' => 'ACP_ACHIEVEMENTS',
 			'modes' => array(
-				'manage' => array('title' => 'ACP_ACHIEVEMENTS', 'auth' => 'acl_a_manage_achievements', 'cat' => array('ACP_USER_GROUP')),
+				'manage' => array(
+					'title' => 'ACP_ACHIEVEMENTS',
+					'auth' => 'acl_a_manage_achievements',
+					'cat' => array('ACP_USER_GROUP'),
+				),
 			),
 		);
 	}
