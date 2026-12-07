@@ -1318,6 +1318,44 @@ if ($advanced_poll)
 	}
 }
 
+// Add a CSRF token for the native community forms, even when core polls and quick reply are disabled.
+add_form_key('posting');
+
+// Process reaction changes through the same permission-checked manager used by other callers.
+if ($request->is_set_post('submit_reaction') || $request->is_set_post('remove_reaction'))
+{
+	if (!check_form_key('posting'))
+	{
+		trigger_error($user->lang['FORM_INVALID']);
+	}
+
+	$reaction_post_id = $request->variable('reaction_post_id', 0);
+	/** @var \\phpbb\\reaction\\manager $reaction_manager */
+	$reaction_manager = $phpbb_container->get('reaction.manager');
+	try
+	{
+		if ($request->is_set_post('remove_reaction'))
+		{
+			$reaction_manager->remove($reaction_post_id);
+		}
+		else
+		{
+			$reaction_manager->react($reaction_post_id, $request->variable('reaction_type', ''));
+		}
+	}
+	catch (\\RuntimeException $exception)
+	{
+		trigger_error($exception->getMessage());
+	}
+	catch (\\InvalidArgumentException $exception)
+	{
+		trigger_error($exception->getMessage());
+	}
+
+	$redirect_url = append_sid("{$phpbb_root_path}viewtopic.$phpEx", "t=$topic_id") . '#p' . $reaction_post_id;
+	redirect($redirect_url);
+}
+
 // Container for user details, only process once
 $post_list = $user_cache = $id_cache = $attachments = $attach_list = $rowset = $update_count = $post_edit_list = $post_delete_list = array();
 $has_unapproved_attachments = $has_approved_attachments = $display_notice = false;
