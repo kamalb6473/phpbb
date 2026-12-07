@@ -8,9 +8,9 @@
  *
  */
 
-namespace phpbb\\db\\migration\\data\\v400;
+namespace phpbb\db\migration\data\v400;
 
-use phpbb\\db\\migration\\migration;
+use phpbb\db\migration\migration;
 
 /**
  * Persistent member-follow relationships.
@@ -19,7 +19,7 @@ class native_member_follows extends migration
 {
 	public static function depends_on(): array
 	{
-		return ['\\\\phpbb\\\\db\\\\migration\\\\data\\\\v400\\\\native_groups_calendar'];
+		return ['\\phpbb\\db\\migration\\data\\v400\\native_groups_calendar'];
 	}
 
 	public function effectively_installed(): bool
