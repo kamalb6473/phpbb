@@ -29,9 +29,7 @@ class native_community_suite extends migration
 
 	public function effectively_installed(): bool
 	{
-		return $this->db_tools->sql_table_exists($this->table_prefix . 'post_reactions')
-			&& $this->db_tools->sql_table_exists($this->table_prefix . 'reputation_entries')
-			&& $this->db_tools->sql_table_exists($this->table_prefix . 'advanced_polls')
+		return $this->db_tools->sql_table_exists($this->table_prefix . 'advanced_polls')
 			&& $this->db_tools->sql_table_exists($this->table_prefix . 'advanced_poll_options')
 			&& $this->db_tools->sql_table_exists($this->table_prefix . 'advanced_poll_votes');
 	}
@@ -40,27 +38,6 @@ class native_community_suite extends migration
 	{
 		return [
 			'add_tables' => [
-				$this->table_prefix . 'post_reactions' => [
-					'COLUMNS' => [
-						'post_id' => ['ULINT', 0],
-						'user_id' => ['ULINT', 0],
-						'reaction' => ['VCHAR:16', ''],
-						'reaction_time' => ['TIMESTAMP', 0],
-					],
-					'PRIMARY_KEY' => ['post_id', 'user_id'],
-				],
-				$this->table_prefix . 'reputation_entries' => [
-					'COLUMNS' => [
-						'user_id' => ['ULINT', 0],
-						'actor_id' => ['ULINT', 0],
-						'source_type' => ['VCHAR:24', ''],
-						'source_id' => ['ULINT', 0],
-						'points' => ['INT:4', 0],
-						'reason' => ['VCHAR:255', ''],
-						'entry_time' => ['TIMESTAMP', 0],
-					],
-					'PRIMARY_KEY' => ['user_id', 'source_type', 'source_id'],
-				],
 				$this->table_prefix . 'advanced_polls' => [
 					'COLUMNS' => [
 						'poll_id' => ['UINT', null, 'auto_increment'],
@@ -107,8 +84,6 @@ class native_community_suite extends migration
 				$this->table_prefix . 'advanced_poll_votes',
 				$this->table_prefix . 'advanced_poll_options',
 				$this->table_prefix . 'advanced_polls',
-				$this->table_prefix . 'reputation_entries',
-				$this->table_prefix . 'post_reactions',
 			],
 		];
 	}
@@ -116,8 +91,6 @@ class native_community_suite extends migration
 	public function update_data(): array
 	{
 		return [
-			['permission.add', ['u_react']],
-			['permission.add', ['u_give_reputation']],
 			['permission.add', ['u_create_advanced_poll']],
 		];
 	}
@@ -126,8 +99,6 @@ class native_community_suite extends migration
 	{
 		return [
 			['permission.remove', ['u_create_advanced_poll']],
-			['permission.remove', ['u_give_reputation']],
-			['permission.remove', ['u_react']],
 		];
 	}
 }
