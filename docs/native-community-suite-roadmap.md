@@ -221,3 +221,7 @@ Inspected branch head `41802a7579dd386d6c5c922b3b9cf34a52601ae2`.
 - Existing storage abstraction exposes adapters/providers and local storage; the inspected service registration wires the local adapter/provider. No S3/R2/MinIO adapter was found in the inspected storage service configuration or adapter paths.
 - Blog manager supports draft/published states and public/member/private visibility at service level. Public blog routes, index/profile UI, feeds, SEO, and end-to-end tests remain open.
 - No PHP lint, PHPUnit, migration execution, browser workflow, or cloud-provider integration test was run during this roadmap audit.
+
+## Implementation progress — public blog read path
+
+The native blog slice now includes a dedicated upgrade-safe migration for `blog_entries` and `blog_comments`, the `u_blog` permission (granted to standard/full member roles), visibility-filtered and paginated entry retrieval, author metadata in entry queries, and public `blog.php` index/detail pages with a prosilver template and English language strings. The install-schema test now asserts both blog tables. The authoring workflow, comment listing/moderation, RSS/Atom feeds, SEO metadata, and additional styles remain outstanding. No PHP lint, database migration run, or automated test execution has been performed yet; treat this slice as committed but not test-verified.
