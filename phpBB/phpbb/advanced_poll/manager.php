@@ -359,6 +359,40 @@ class manager
 		return $poll_id > 0 ? $this->get_results($poll_id) : null;
 	}
 
+	/**
+	 * Return public voter details grouped by option in a single query.
+	 *
+	 * @return array<int, array<int, array{user_id: int, username: string, user_colour: string}>>
+	 */
+	public function get_public_voters_by_option(int $poll_id): array
+	{
+		$poll = $this->get_poll($poll_id);
+		$this->assert_topic_readable((int) $poll['topic_id']);
+		if ($poll['voter_visibility'] !== 'public')
+		{
+			throw new \\RuntimeException('Voter identities are hidden for this poll.');
+		}
+
+		$sql = 'SELECT v.option_id, u.user_id, u.username, u.user_colour
+			FROM ' . $this->votes_table . ' v
+			INNER JOIN ' . $this->users_table . ' u ON u.user_id = v.user_id
+			WHERE v.poll_id = ' . (int) $poll_id . '
+			ORDER BY v.option_id ASC, u.username_clean ASC';
+		$result = $this->db->sql_query($sql);
+		$voters = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$option_id = (int) $row['option_id'];
+			$voters[$option_id][] = [
+				'user_id' => (int) $row['user_id'],
+				'username' => (string) $row['username'],
+				'user_colour' => (string) $row['user_colour'],
+			];
+		}
+		$this->db->sql_freeresult($result);
+		return $voters;
+	}
+
 	protected function get_poll(int $poll_id): array
 	{
 		if ($poll_id < 1)
