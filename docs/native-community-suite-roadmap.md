@@ -17,15 +17,15 @@ This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, mi
 - [x] Post reactions (native implementation; custom reaction administration still needs an audit).
 - [x] Positive and negative reputation awards on approved posts, optional reason, recipient derived from post, ACL gate, and one award per member/post (per project hand-off).
 - [ ] Audit reaction types, reaction summaries, reaction removal/change rules, and ACP configuration.
-- [ ] Add reputation history/ledger views to member profiles.
-- [ ] Add reputation totals and contributor leaderboard.
+- [ ] Integrate existing reputation history, score, and leaderboard service methods into member-facing profile/leaderboard pages.
 - [ ] Define anti-abuse limits, eligibility rules, and staff weighting; do not let reputation be farmed through repeated low-value actions.
 
 ### 2. Achievements, points, badges, and ranks
-- [ ] Build ACP achievement definition workflow (create, edit, enable/disable, delete safely).
+- [x] Add the initial achievement service for defining achievements, manually awarding enabled achievements, and reading a member's awards.
+- [ ] Build the missing ACP achievement definition/award workflow (list, create, edit, enable/disable, safe deletion).
 - [ ] Define achievement rule types and event triggers.
-- [ ] Add points ledger and configurable points awarded by rules.
-- [ ] Add manually awardable badges and automatic badge rules.
+- [ ] Add an immutable points ledger and configurable points awarded by rules (the current definition's points field is not yet a complete points/rules engine).
+- [ ] Add richer badge presentation and automatic badge rules; the current service supports manual achievement awards.
 - [ ] Add rank definitions, thresholds, and automatic rank progression.
 - [ ] Add member achievement/badge display and achievement history.
 - [ ] Add leaderboard views (all-time and period-based).
@@ -40,10 +40,11 @@ This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, mi
 - [ ] Audit profile privacy and field visibility permissions.
 
 ### 4. Activity streams and content discovery
-- [ ] Add an all-activity stream spanning supported content events.
+- [x] Add the initial privacy-filtered activity event store and feed service.
+- [ ] Build the all-activity stream UI and connect supported content events to it.
 - [ ] Add unread-content and followed-content streams.
 - [ ] Add saved/custom member streams with filters (content type, author, forum, tag, date).
-- [ ] Add content tags, tag following, and tag permissions/moderation.
+- [ ] Audit the existing native tag service and add tag following, tag permissions, suggestions, and moderation.
 - [ ] Add curated/featured content ("Our Picks") and hot-topic indicators.
 - [ ] Audit advanced search filters and links to the first unread post.
 
@@ -61,7 +62,8 @@ This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, mi
 - [ ] Consider real-time notification updates after core functionality is stable.
 
 ### 7. Groups, clubs, and member spaces
-- [ ] Design clubs as permissioned member-created spaces, not as a fork of the forum system.
+- [x] Add the initial community-group service for creation, join policies, membership, and approval.
+- [ ] Build the group directory, group pages, management UI, and permissioned content spaces.
 - [ ] Support club ownership, moderators, membership approval, visibility, and invitations.
 - [ ] Add club forums first; evaluate galleries, calendars, and downloads as separate later modules.
 - [ ] Integrate club permissions with phpBB ACL and group membership.
@@ -80,7 +82,7 @@ This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, mi
 
 ## Recommended delivery order
 
-1. **Achievements foundation:** rule/achievement data model, points ledger, event-trigger service, duplicate protection, and ACP CRUD.
+1. **Achievements ACP workflow:** expose the existing achievement definition/manual-award service in the ACP; add edit/list/disable and safe-delete operations before building the automated rules and points engine.
 2. **Member-facing gamification:** badge/rank display, achievement history, manual awards, and leaderboard.
 3. **Reputation polish:** history, totals, leaderboard, anti-abuse limits, and comprehensive tests.
 4. **Profiles and discovery:** follows, directory improvements, ignore controls, and profile activity.
