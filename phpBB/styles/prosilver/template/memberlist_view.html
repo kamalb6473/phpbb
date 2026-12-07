@@ -35,7 +35,8 @@
 				</span>
 			<!-- ENDIF -->
 		</dd>
-		<dt>{L_MEMBER_FOLLOW_COUNTS}{L_COLON}</dt> <dd>{FOLLOWER_COUNT} · {FOLLOWING_COUNT}</dd>
+		<dt>{L_MEMBER_FOLLOWERS}{L_COLON}</dt> <dd><a href="{U_MEMBER_FOLLOWERS}">{FOLLOWER_COUNT}</a></dd>
+		<dt>{L_MEMBER_FOLLOWING}{L_COLON}</dt> <dd><a href="{U_MEMBER_FOLLOWING}">{FOLLOWING_COUNT}</a></dd>
 		<!-- IF S_USER_INACTIVE --><dt>{L_USER_IS_INACTIVE}{L_COLON}</dt> <dd>{USER_INACTIVE_REASON}</dd><!-- ENDIF -->
 		<!-- IF AGE !== '' --><dt>{L_AGE}{L_COLON}</dt> <dd>{AGE}</dd><!-- ENDIF -->
 		<!-- IF S_GROUP_OPTIONS --><dt>{L_USERGROUPS}{L_COLON}</dt> <dd><select name="g">{S_GROUP_OPTIONS}</select> <input type="submit" name="submit" value="{L_GO}" class="button1 button button-form-bold" /></dd><!-- ENDIF -->
