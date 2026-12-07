@@ -67,6 +67,8 @@ $lang = array_merge($lang, array(
 // User Permissions
 $lang = array_merge($lang, array(
 	'ACL_U_VIEWPROFILE'	=> 'Can view profiles, memberlist and online list',
+	'ACL_U_REACT' => 'Can react to posts',
+	'ACL_U_CREATE_ADVANCED_POLL' => 'Can create enhanced polls',
 	'ACL_U_GIVE_REPUTATION' => 'Can give or deduct reputation on posts',
 	'ACL_U_CHGNAME'		=> 'Can change username',
 	'ACL_U_CHGPASSWD'	=> 'Can change password',
@@ -167,6 +169,7 @@ $lang = array_merge($lang, array(
 // Admin Permissions
 $lang = array_merge($lang, array(
 	'ACL_A_BOARD'		=> 'Can alter board settings/check for updates',
+	'ACL_A_MANAGE_ACHIEVEMENTS' => 'Can manage achievement definitions and awards',
 	'ACL_A_SERVER'		=> 'Can alter server/communication settings',
 	'ACL_A_PHPINFO'		=> 'Can view php settings',
 
