@@ -11,9 +11,9 @@
  *
  */
 
-namespace phpbb\\db\\migration\\data\\v400;
+namespace phpbb\db\migration\data\v400;
 
-use phpbb\\db\\migration\\migration;
+use phpbb\db\migration\migration;
 
 /**
  * Install native member blog storage and publishing permissions.
@@ -22,7 +22,7 @@ class native_blogs extends migration
 {
 	public static function depends_on(): array
 	{
-		return ['\\\\phpbb\\\\db\\\\migration\\\\data\\\\v400\\\\native_community_suite'];
+		return ['\\phpbb\\db\\migration\\data\\v400\\native_community_suite'];
 	}
 
 	public function effectively_installed(): bool
