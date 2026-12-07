@@ -251,3 +251,15 @@ Verification: reviewed the committed controller, template, language file, and mi
 Remaining blog work: RSS/Atom feeds, canonical/SEO metadata, richer content formatting, attachments, rate limiting/spam controls, and dedicated tests for visibility and moderation edge cases.
 
 Verification: reviewed source changes and corrected exception namespace escaping. PHP lint, PHPUnit, browser submissions, and database migration execution have not been run in this session.
+
+
+## Development update — public blog syndication
+
+- Added RSS 2.0 and Atom feed endpoints at `blog_feed.php?format=rss` and `blog_feed.php?format=atom`.
+- Added a dedicated public-only query for feeds. It selects only published entries with public visibility, regardless of the current viewer's login state; member-only entries, drafts, and private entries are excluded.
+- Added feed discovery links to the blog index and localized labels/descriptions.
+- Feed output escapes XML content and includes entry titles, authors, update/publication dates, and canonical entry links.
+
+Remaining blog work: canonical metadata on HTML pages, rate limiting/spam controls, richer content formatting, attachment support, and dedicated tests for visibility, comments, and feed output.
+
+Verification: inspected the feed query and generated XML source. PHP lint, XML parser validation, PHPUnit, live feed requests, and database migration execution have not been run in this session.
