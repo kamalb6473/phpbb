@@ -22,7 +22,7 @@ This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, mi
 
 ### 2. Achievements, points, badges, and ranks
 - [x] Add the initial achievement service for defining achievements, manually awarding enabled achievements, and reading a member's awards.
-- [ ] Build the missing ACP achievement definition/award workflow (list, create, edit, enable/disable, safe deletion).
+- [x] Add the ACP achievement definition/award workflow (list, create, edit, enable/disable, safe deletion of unused definitions, manual member awards).
 - [ ] Define achievement rule types and event triggers.
 - [ ] Add an immutable points ledger and configurable points awarded by rules (the current definition's points field is not yet a complete points/rules engine).
 - [ ] Add richer badge presentation and automatic badge rules; the current service supports manual achievement awards.
@@ -82,7 +82,7 @@ This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, mi
 
 ## Recommended delivery order
 
-1. **Achievements ACP workflow:** expose the existing achievement definition/manual-award service in the ACP; add edit/list/disable and safe-delete operations before building the automated rules and points engine.
+1. **Achievements foundation (in progress):** ACP definition CRUD and manual awards are implemented. Next add member-facing presentation, automated rules, a points ledger, and rank progression.
 2. **Member-facing gamification:** badge/rank display, achievement history, manual awards, and leaderboard.
 3. **Reputation polish:** history, totals, leaderboard, anti-abuse limits, and comprehensive tests.
 4. **Profiles and discovery:** follows, directory improvements, ignore controls, and profile activity.
@@ -112,3 +112,18 @@ For every feature:
 - Invision Community content engagement: https://invisioncommunity.com/__old/features/content-engagement/
 - Invision Community gamification: https://invisioncommunity.com/__old/innovate/gamify/
 - Invision Community 5.1 achievements and tagging updates: https://invisioncommunity.com/news/
+
+
+## Development update — achievement ACP
+
+Implemented on `feature/native-community-suite`:
+- ACP module registration behind `a_manage_achievements`.
+- Definition listing, creation, editing, enable/disable, and safe deletion only when no awards exist.
+- Manual awards to existing normal/founder members, with duplicate protection.
+- Server-side manager permission checks and form-token validation.
+- Admin log entries for create, edit, status changes, delete, and awards.
+- Unit tests for the manager's non-admin access restrictions.
+- Corrected the malformed SQL string in the original award lookup.
+- Removed overlapping reaction/reputation table declarations from the advanced-poll migration so each foundation migration owns its own tables; the advanced-poll migration now depends on the shared reputation/achievement foundation.
+
+Verification: source files and branch head were inspected through GitHub. PHP lint, PHPUnit, migration execution, and live ACP/database checks have not been run in this session.
