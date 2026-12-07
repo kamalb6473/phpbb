@@ -53,7 +53,7 @@ if ($mode === 'write')
 
 	add_form_key('blog');
 
-	if ($request->is_set_post('submit'))
+	if (($request->is_set_post('submit') || $request->is_set_post('publish')))
 	{
 		$title = $request->variable('title', '', true);
 		$body = $request->variable('body', '', true);
