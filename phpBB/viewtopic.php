@@ -1357,6 +1357,35 @@ if ($request->is_set_post('submit_reaction') || $request->is_set_post('remove_re
 	redirect($redirect_url);
 }
 
+// Award reputation for an approved post. The recipient is always derived from the post record.
+if ($request->is_set_post('submit_reputation'))
+{
+	if (!check_form_key('posting'))
+	{
+		trigger_error($user->lang['FORM_INVALID']);
+	}
+
+	$reputation_post_id = $request->variable('reputation_post_id', 0);
+	$reputation_points = $request->variable('reputation_points', 0);
+	$reputation_reason = $request->variable('reputation_reason', '', true);
+	/** @var \\phpbb\\reputation\\manager $reputation_manager */
+	$reputation_manager = $phpbb_container->get('reputation.manager');
+	try
+	{
+		$reputation_manager->record_for_post($reputation_post_id, $topic_id, $reputation_points, $reputation_reason);
+	}
+	catch (\\RuntimeException $exception)
+	{
+		trigger_error($exception->getMessage());
+	}
+	catch (\\InvalidArgumentException $exception)
+	{
+		trigger_error($exception->getMessage());
+	}
+
+	redirect(append_sid("{$phpbb_root_path}viewtopic.$phpEx", "t=$topic_id") . '#p' . $reputation_post_id);
+}
+
 // Container for user details, only process once
 $post_list = $user_cache = $id_cache = $attachments = $attach_list = $rowset = $update_count = $post_edit_list = $post_delete_list = array();
 $has_unapproved_attachments = $has_approved_attachments = $display_notice = false;
@@ -2330,6 +2359,8 @@ for ($i = 0, $end = count($post_list); $i < $end; ++$i)
 		$post_row['S_CAN_REACT'] = $user->data['is_registered'] && $auth->acl_get('u_react');
 		$post_row['MY_REACTION'] = $reaction_manager->get_my_reaction((int) $row['post_id']) ?? '';
 		$post_row['S_REACTIONS'] = array_sum($reaction_counts) > 0 || $post_row['MY_REACTION'] !== '' || $post_row['S_CAN_REACT'];
+		$post_row['S_CAN_GIVE_REPUTATION'] = $user->data['is_registered'] && $auth->acl_get('u_give_reputation') && (int) $row['poster_id'] !== (int) $user->data['user_id'];
+		$post_row['S_REPUTATION_POST'] = (int) $row['post_id'];
 		$post_row['REACTION_LIKE_COUNT'] = $reaction_counts['like'];
 		$post_row['REACTION_LOVE_COUNT'] = $reaction_counts['love'];
 		$post_row['REACTION_LAUGH_COUNT'] = $reaction_counts['laugh'];
