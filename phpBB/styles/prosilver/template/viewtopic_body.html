@@ -339,6 +339,16 @@
 				<span class="responsive-hide">{L_POST_BY_AUTHOR} <strong>{postrow.POST_AUTHOR_FULL}</strong> &raquo; </span><time datetime="{postrow.POST_DATE_RFC3339}">{postrow.POST_DATE}</time>
 			</p>
 			<!-- EVENT viewtopic_body_postrow_post_details_after -->
+			<!-- IF postrow.S_REACTIONS -->
+			<div class="post-reactions" aria-label="{L_POST_REACTIONS}">
+				<!-- IF postrow.REACTION_LIKE_COUNT --><span class="reaction-count">{L_REACTION_LIKE}: {postrow.REACTION_LIKE_COUNT}</span><!-- ENDIF -->
+				<!-- IF postrow.REACTION_LOVE_COUNT --><span class="reaction-count">{L_REACTION_LOVE}: {postrow.REACTION_LOVE_COUNT}</span><!-- ENDIF -->
+				<!-- IF postrow.REACTION_LAUGH_COUNT --><span class="reaction-count">{L_REACTION_LAUGH}: {postrow.REACTION_LAUGH_COUNT}</span><!-- ENDIF -->
+				<!-- IF postrow.REACTION_CARE_COUNT --><span class="reaction-count">{L_REACTION_CARE}: {postrow.REACTION_CARE_COUNT}</span><!-- ENDIF -->
+				<!-- IF postrow.REACTION_THANKS_COUNT --><span class="reaction-count">{L_REACTION_THANKS}: {postrow.REACTION_THANKS_COUNT}</span><!-- ENDIF -->
+				<!-- IF postrow.MY_REACTION --><span class="my-reaction">{L_YOUR_REACTION}: {postrow.MY_REACTION}</span><!-- ENDIF -->
+			</div>
+			<!-- ENDIF -->
 
 			<!-- IF postrow.S_POST_UNAPPROVED -->
 			<!-- IF postrow.S_CAN_APPROVE -->
