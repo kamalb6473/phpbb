@@ -2,16 +2,52 @@
 
 <h2 class="memberlist-title">{PAGE_TITLE}</h2>
 
-<!-- IF S_BLOG_VIEW -->
+<!-- IF S_BLOG_FORM -->
+<!-- IF ERROR --><div class="errorbox"><p>{ERROR}</p></div><!-- ENDIF -->
+<form id="blog" method="post" action="{U_BLOG_SUBMIT}">
+	<div class="panel">
+		<div class="inner">
+			<fieldset>
+				<dl>
+					<dt><label for="title">{L_BLOG_ENTRY_TITLE}{L_COLON}</label></dt>
+					<dd><input type="text" name="title" id="title" maxlength="255" value="{BLOG_FORM_TITLE}" class="inputbox" /></dd>
+				</dl>
+				<dl>
+					<dt><label for="body">{L_BLOG_ENTRY_BODY}{L_COLON}</label></dt>
+					<dd><textarea name="body" id="body" rows="15" cols="76" class="inputbox">{BLOG_FORM_BODY}</textarea></dd>
+				</dl>
+				<dl>
+					<dt><label for="visibility">{L_BLOG_VISIBILITY}{L_COLON}</label></dt>
+					<dd>
+						<select name="visibility" id="visibility">
+							<option value="public"<!-- IF BLOG_VISIBILITY == 'public' --> selected="selected"<!-- ENDIF -->>{L_BLOG_PUBLIC}</option>
+							<option value="members"<!-- IF BLOG_VISIBILITY == 'members' --> selected="selected"<!-- ENDIF -->>{L_BLOG_MEMBERS}</option>
+							<option value="private"<!-- IF BLOG_VISIBILITY == 'private' --> selected="selected"<!-- ENDIF -->>{L_BLOG_PRIVATE}</option>
+						</select>
+					</dd>
+				</dl>
+			</fieldset>
+			<fieldset class="submit-buttons">
+				<input type="submit" name="submit" value="{L_SUBMIT}" class="button1" />
+				<input type="submit" name="publish" value="{L_BLOG_SAVE_AND_PUBLISH}" class="button2" />
+				<a href="{U_BLOG}">{L_CANCEL}</a>
+				{S_FORM_TOKEN}
+			</fieldset>
+		</div>
+	</div>
+</form>
+<!-- ELSEIF S_BLOG_VIEW -->
 <div class="panel bg1">
 	<div class="inner">
 		<h3>{BLOG_TITLE}</h3>
 		<p class="author">{L_BLOG_BY} <!-- IF U_BLOG_AUTHOR --><a href="{U_BLOG_AUTHOR}">{BLOG_AUTHOR}</a><!-- ELSE -->{BLOG_AUTHOR}<!-- ENDIF --> · {BLOG_DATE}</p>
 		<div class="content">{BLOG_BODY}</div>
+		<!-- IF U_BLOG_EDIT --><p><a href="{U_BLOG_EDIT}">{L_BLOG_EDIT_ENTRY}</a></p><!-- ENDIF -->
 		<p><a href="{U_BLOG}">{L_BLOG_BACK_TO_INDEX}</a></p>
 	</div>
 </div>
 <!-- ELSE -->
+<!-- IF U_BLOG_NEW --><p class="action-bar"><a class="button1" href="{U_BLOG_NEW}">{L_BLOG_NEW_ENTRY}</a></p><!-- ENDIF -->
 <div class="panel bg1">
 	<div class="inner">
 		<!-- BEGIN blog_entry -->
