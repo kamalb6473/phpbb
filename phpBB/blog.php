@@ -28,12 +28,76 @@ $entry_id = $request->variable('e', 0);
 $start = max(0, $request->variable('start', 0));
 $base_url = append_sid("{$phpbb_root_path}blog.$phpEx");
 
-if (!in_array($mode, ['list', 'view'], true))
+if ($mode === 'write')
 {
-	trigger_error('NO_MODE');
-}
+	if ((int) $user->data['user_id'] <= 1 || !$auth->acl_get('u_blog'))
+	{
+		login_box('', $user->lang['BLOG_LOGIN_TO_WRITE']);
+	}
 
-if ($mode === 'view')
+	$entry = null;
+	if ($entry_id)
+	{
+		$entry = $blog_manager->get_entry($entry_id);
+		if (!$entry || (int) $entry['user_id'] !== (int) $user->data['user_id'])
+		{
+			trigger_error('BLOG_ENTRY_NOT_FOUND');
+		}
+	}
+
+	$title = $entry ? $entry['title'] : '';
+	$body = $entry ? $entry['body'] : '';
+	$visibility = $entry ? $entry['visibility'] : 'public';
+	$publish = $entry ? ($entry['entry_status'] === 'published') : false;
+	$error = '';
+
+	add_form_key('blog');
+
+	if ($request->is_set_post('submit'))
+	{
+		$title = $request->variable('title', '', true);
+		$body = $request->variable('body', '', true);
+		$visibility = $request->variable('visibility', 'private');
+		$publish = $request->is_set_post('publish');
+
+		if (!check_form_key('blog'))
+		{
+			$error = $user->lang['FORM_INVALID'];
+		}
+		else
+		{
+			try
+			{
+				$saved_entry_id = $blog_manager->save($entry_id, $title, $body, $visibility, $publish);
+				$redirect_url = append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=view&e=' . $saved_entry_id);
+				meta_refresh(3, $redirect_url);
+				trigger_error($user->lang['BLOG_ENTRY_SAVED'] . '<br /><br />' . $user->lang('RETURN_PAGE', '<a href="' . $redirect_url . '">', '</a>'));
+			}
+			catch (\InvalidArgumentException $exception)
+			{
+				$error = $user->lang['BLOG_INVALID_ENTRY'];
+			}
+			catch (\RuntimeException $exception)
+			{
+				$error = $user->lang['BLOG_SAVE_NOT_ALLOWED'];
+			}
+		}
+	}
+
+	$page_title = $entry ? $user->lang['BLOG_EDIT_ENTRY'] : $user->lang['BLOG_NEW_ENTRY'];
+	$template->assign_vars([
+		'PAGE_TITLE' => $page_title,
+		'BLOG_FORM_TITLE' => utf8_htmlspecialchars($title),
+		'BLOG_FORM_BODY' => utf8_htmlspecialchars($body),
+		'BLOG_VISIBILITY' => $visibility,
+		'S_BLOG_PUBLISHED' => $publish,
+		'S_BLOG_FORM' => true,
+		'ERROR' => $error,
+		'U_BLOG' => $base_url,
+		'U_BLOG_SUBMIT' => append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=write' . ($entry_id ? '&e=' . $entry_id : '')),
+	]);
+}
+else if ($mode === 'view')
 {
 	$entry = $blog_manager->get_entry($entry_id);
 	if (!$entry)
@@ -50,10 +114,11 @@ if ($mode === 'view')
 		'U_BLOG_AUTHOR' => ((int) $entry['user_id'] > 1) ? get_username_string('profile', (int) $entry['user_id'], $entry['username'], $entry['user_colour']) : '',
 		'BLOG_DATE' => $user->format_date((int) $entry['updated_at']),
 		'U_BLOG' => $base_url,
+		'U_BLOG_EDIT' => ((int) $entry['user_id'] === (int) $user->data['user_id'] && $auth->acl_get('u_blog')) ? append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=write&e=' . (int) $entry['entry_id']) : '',
 		'S_BLOG_VIEW' => true,
 	]);
 }
-else
+else if ($mode === 'list')
 {
 	$page_title = $user->lang['BLOG_TITLE'];
 	$entries = $blog_manager->get_entries(0, 21, $start);
@@ -76,10 +141,15 @@ else
 	$template->assign_vars([
 		'PAGE_TITLE' => utf8_htmlspecialchars($page_title),
 		'U_BLOG' => $base_url,
+		'U_BLOG_NEW' => ((int) $user->data['user_id'] > 1 && $auth->acl_get('u_blog')) ? append_sid("{$phpbb_root_path}blog.$phpEx", 'mode=write') : '',
 		'U_PREVIOUS_PAGE' => ($start > 0) ? append_sid("{$phpbb_root_path}blog.$phpEx", 'start=' . max(0, $start - 20)) : '',
 		'U_NEXT_PAGE' => $has_next ? append_sid("{$phpbb_root_path}blog.$phpEx", 'start=' . ($start + 20)) : '',
 		'S_BLOG_LIST' => true,
 	]);
+}
+else
+{
+	trigger_error('NO_MODE');
 }
 
 page_header($page_title);
