@@ -762,6 +762,11 @@ $lang = array_merge($lang, array(
 	'LOG_STYLE_EDIT_DETAILS'	=> '<strong>Edited style</strong><br />» %s',
 	'LOG_STYLE_EXPORT'			=> '<strong>Exported style</strong><br />» %s',
 
+	'LOG_ACHIEVEMENT_CREATED'	=> '<strong>Created achievement</strong><br />» %s',
+	'LOG_ACHIEVEMENT_UPDATED'	=> '<strong>Updated achievement</strong><br />» %s',
+	'LOG_ACHIEVEMENT_STATUS_UPDATED'	=> '<strong>Changed achievement status</strong><br />» %1$s: %2$s',
+	'LOG_ACHIEVEMENT_DELETED'	=> '<strong>Deleted achievement</strong><br />» %s',
+	'LOG_ACHIEVEMENT_AWARDED'	=> '<strong>Awarded achievement</strong><br />» %1$s to member ID %2$s',
 	'LOG_STORAGE_UPDATE'		=> '<strong>Storage updated</strong><br />» %s',
 	'LOG_STORAGE_COPY_ERROR'	=> '<strong>Failed to copy file during storage migration</strong><br />» %1$s: %2$s',
 	'LOG_STORAGE_DELETE_ERROR'	=> '<strong>Failed to remove file during storage migration</strong><br />» %1$s: %2$s',
