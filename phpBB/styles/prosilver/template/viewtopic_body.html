@@ -131,6 +131,49 @@
 
 <!-- EVENT viewtopic_body_poll_after -->
 
+<!-- IF S_ADVANCED_POLL -->
+	<div class="panel">
+		<div class="inner">
+			<h3>{ADVANCED_POLL_TITLE}</h3>
+			<form method="post" action="{ADVANCED_POLL_FORM_ACTION}">
+				<fieldset>
+					<!-- BEGIN advanced_poll_option -->
+					<dl>
+						<dt>
+							<label>
+								<!-- IF S_ADVANCED_POLL_CAN_VOTE -->
+									<!-- IF ADVANCED_POLL_MAX_CHOICES eq 1 -->
+										<input type="radio" name="advanced_poll_option[]" value="{advanced_poll_option.OPTION_ID}"<!-- IF advanced_poll_option.S_SELECTED --> checked="checked"<!-- ENDIF --> />
+									<!-- ELSE -->
+										<input type="checkbox" name="advanced_poll_option[]" value="{advanced_poll_option.OPTION_ID}"<!-- IF advanced_poll_option.S_SELECTED --> checked="checked"<!-- ENDIF --> />
+									<!-- ENDIF -->
+								<!-- ENDIF -->
+								{advanced_poll_option.OPTION_TEXT}
+							</label>
+						</dt>
+						<dd class="resultbar">{advanced_poll_option.VOTE_COUNT}</dd>
+					</dl>
+					<!-- IF advanced_poll_option.voter -->
+						<ul class="poll-voters">
+							<!-- BEGIN voter -->
+							<li><span style="color: #{advanced_poll_option.voter.USER_COLOUR};">{advanced_poll_option.voter.USERNAME}</span></li>
+							<!-- END voter -->
+						</ul>
+					<!-- ENDIF -->
+					<!-- END advanced_poll_option -->
+					<p>{L_TOTAL_VOTES}{L_COLON} {ADVANCED_POLL_TOTAL_VOTES}</p>
+					<!-- IF S_ADVANCED_POLL_CAN_VOTE -->
+						<input type="submit" name="submit_advanced_poll" value="{L_SUBMIT_VOTE}" class="button1 button button-form" />
+						{S_FORM_TOKEN}
+					<!-- ENDIF -->
+				</fieldset>
+			</form>
+		</div>
+	</div>
+<!-- ENDIF -->
+
+
+
 <!-- BEGIN postrow -->
 	<!-- EVENT viewtopic_body_postrow_post_before -->
 	<!-- IF postrow.S_FIRST_UNREAD -->
