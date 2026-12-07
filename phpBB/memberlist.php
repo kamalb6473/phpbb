@@ -426,6 +426,10 @@ switch ($mode)
 		$reputation_score = $reputation_manager->get_score($user_id);
 		$reputation_history = $reputation_manager->get_history($user_id, 10);
 
+		/** @var \\phpbb\\achievement\\manager $achievement_manager */
+		$achievement_manager = $phpbb_container->get('achievement.manager');
+		$achievements = $achievement_manager->get_for_user($user_id);
+
 		// Define the main array of vars to assign to memberlist_view.html
 		$template_ary = array(
 			'REPUTATION_SCORE' => $reputation_score,
@@ -497,6 +501,22 @@ switch ($mode)
 
 		// Assign vars to memberlist_view.html
 		$template->assign_vars($template_ary);
+
+		$template->assign_var('S_ACHIEVEMENTS', !empty($achievements));
+
+		foreach ($achievements as $achievement)
+		{
+			$title = $user->lang($achievement['title_key']);
+			$description = $user->lang($achievement['description_key']);
+
+			$template->assign_block_vars('achievements', array(
+				'TITLE' => ($title === $achievement['title_key']) ? $achievement['title_key'] : $title,
+				'DESCRIPTION' => ($description === $achievement['description_key']) ? '' : $description,
+				'ICON' => $achievement['icon'],
+				'POINTS' => (int) $achievement['points'],
+				'AWARDED_TIME' => $user->format_date((int) $achievement['awarded_time']),
+			));
+		}
 
 		foreach ($reputation_history as $reputation_entry)
 		{
