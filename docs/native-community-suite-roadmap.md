@@ -1,12 +1,10 @@
-# Native Community Suite — Invision Community Parity Roadmap
-
-Benchmark reviewed: Invision Community 5 / 5.1 public feature descriptions, as of 2026-12-07.
+# Native Community Suite — Feature Roadmap
 
 This roadmap is for native phpBB implementation. Prefer phpBB services, ACLs, migrations, events, templates, language packs, and existing database conventions over a parallel framework.
 
 ## Status key
 
-- [x] Implemented in the current feature branch (confirmed by reviewed commits or the project hand-off notes).
+- [x] Implemented in the current feature branch.
 - [ ] Audit required: inspect the current branch before deciding whether implementation is missing or incomplete.
 - [ ] Planned: not yet confirmed as implemented.
 - [ ] Defer: useful parity, but not a near-term dependency.
@@ -105,15 +103,6 @@ For every feature:
 - Run PHP lint, relevant PHPUnit/functional tests, and migration/runtime checks where an environment is available.
 - Record exactly which checks were run; do not claim runtime verification when only static inspection was possible.
 
-## Benchmark references
-
-- Invision Community platform features: https://invisioncommunity.com/platform-features/
-- Invision Community forums: https://invisioncommunity.com/__old/features/forums/
-- Invision Community content engagement: https://invisioncommunity.com/__old/features/content-engagement/
-- Invision Community gamification: https://invisioncommunity.com/__old/innovate/gamify/
-- Invision Community 5.1 achievements and tagging updates: https://invisioncommunity.com/news/
-
-
 ## Development update — achievement ACP
 
 Implemented on `feature/native-community-suite`:
@@ -140,9 +129,9 @@ Verification: source files and branch head were inspected through GitHub. PHP li
 Verification: source and event contract were inspected. PHP lint, PHPUnit, database concurrency tests, and live event execution have not been run.
 
 
-## Development update — full IPS-style community scope
+## Development update — full community platform scope
 
-The target is the complete connected community experience, not gamification alone. Delivery is staged so each capability is usable and permission-safe before the next is layered on:
+The target is a complete, connected community experience with integrated social features, content discovery, communication, moderation, and member progression. Delivery is staged so each capability is usable and permission-safe before the next is layered on:
 
 1. Member follows: persistent relationships and service foundation; next add profile UI, notifications, and private-profile requests.
 2. Clubs: finish member-facing club directory, club pages, moderation roles, and dedicated content spaces on the existing group foundation.
