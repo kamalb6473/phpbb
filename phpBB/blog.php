@@ -21,7 +21,7 @@ $user->session_begin();
 $auth->acl($user->data);
 $user->setup('blog');
 
-/** @var phpbblogmanager $blog_manager */
+/** @var \phpbb\blog\manager $blog_manager */
 $blog_manager = $phpbb_container->get('blog.manager');
 $mode = $request->variable('mode', 'list');
 $entry_id = $request->variable('e', 0);
