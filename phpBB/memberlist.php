@@ -54,7 +54,7 @@ if ($mode == 'leaders')
 }
 
 // Check our mode...
-if (!in_array($mode, array('', 'group', 'viewprofile', 'email', 'contact', 'contactadmin', 'searchuser', 'team', 'livesearch', 'reputation')))
+if (!in_array($mode, array('', 'group', 'viewprofile', 'email', 'contact', 'contactadmin', 'searchuser', 'team', 'livesearch', 'reputation', 'followers', 'following')))
 {
 	trigger_error('NO_MODE');
 }
@@ -110,6 +110,34 @@ if ($auth->acl_get('a_user'))
 // What do you want to do today? ... oops, I think that line is taken ...
 switch ($mode)
 {
+	case 'followers':
+	case 'following':
+		$sql = 'SELECT user_id, username FROM ' . USERS_TABLE . ' WHERE user_id = ' . (int) $user_id;
+		$result = $db->sql_query($sql);
+		$profile_member = $db->sql_fetchrow($result);
+		$db->sql_freeresult($result);
+		if (!$profile_member)
+		{
+			trigger_error('NO_USER');
+		}
+		$follow_manager = $phpbb_container->get('member_follow.manager');
+		$is_followers = ($mode === 'followers');
+		$page_title = $is_followers
+			? $user->lang('MEMBER_FOLLOWERS_TITLE', $profile_member['username'])
+			: $user->lang('MEMBER_FOLLOWING_TITLE', $profile_member['username']);
+		$template_html = 'memberlist_follow_list.html';
+		$members = $is_followers ? $follow_manager->get_followers((int) $user_id, 100) : $follow_manager->get_following((int) $user_id, 100);
+		foreach ($members as $followed_member)
+		{
+			$template->assign_block_vars('follow_member', array(
+				'USERNAME' => $followed_member['username'],
+				'USER_COLOUR' => $followed_member['user_colour'],
+				'FOLLOWED_AT' => $user->format_date((int) $followed_member['followed_at']),
+				'U_PROFILE' => get_username_string('profile', (int) $followed_member['user_id'], $followed_member['username'], $followed_member['user_colour']),
+			));
+		}
+	break;
+
 	case 'reputation':
 		$page_title = $user->lang['REPUTATION_LEADERBOARD'];
 		$template_html = 'memberlist_reputation.html';
