@@ -37,6 +37,10 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, array(
+	'REPUTATION' => 'Reputation',
+	'REPUTATION_SCORE' => 'Score',
+	'REPUTATION_HISTORY' => 'Recent reputation activity',
+	'REPUTATION_AWARDED_BY' => 'by',
 	'ABOUT_USER'			=> 'Profile',
 	'ACTIVE_IN_FORUM'		=> 'Most active forum',
 	'ACTIVE_IN_TOPIC'		=> 'Most active topic',
