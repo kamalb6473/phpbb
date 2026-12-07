@@ -238,3 +238,16 @@ The native blog slice now includes a dedicated upgrade-safe migration for `blog_
 Remaining blog work: comment display/submission and moderation, RSS/Atom feeds, canonical/SEO metadata, richer content formatting, and broader tests. The current editor intentionally stores escaped plain text rather than accepting arbitrary HTML.
 
 Verification: reviewed the committed controller, template, language file, and migration source. PHP lint, PHPUnit, browser submission, and database migration execution have not been run in this session.
+
+
+## Development update — blog comments and moderation
+
+- Added a visibility-aware comment query: readers see visible comments, while the entry owner can also inspect hidden comments.
+- Added authenticated comment submission with server-side permission, entry-visibility, and body-length checks.
+- Added owner-only hide/restore moderation for comments on their own entries. Moderation updates are constrained by both comment ID and entry ID.
+- Added comment rendering, author/date metadata, a submission form, owner moderation controls, and English language strings.
+- Reused phpBB form-key validation for comment submissions and moderation requests; successful actions redirect back to the entry to avoid resubmission.
+
+Remaining blog work: RSS/Atom feeds, canonical/SEO metadata, richer content formatting, attachments, rate limiting/spam controls, and dedicated tests for visibility and moderation edge cases.
+
+Verification: reviewed source changes and corrected exception namespace escaping. PHP lint, PHPUnit, browser submissions, and database migration execution have not been run in this session.
