@@ -11,6 +11,7 @@ services:
         arguments:
             - '@dbal.conn'
             - '@achievement.manager'
+            - '@user'
             - '%core.table_prefix%'
         tags:
             - { name: kernel.event_subscriber }
