@@ -150,6 +150,59 @@ class manager
 		return $row;
 	}
 
+
+	/**
+	 * Fetch visible comments for a readable entry. The entry owner can also
+	 * inspect hidden comments while moderating their own blog.
+	 */
+	public function get_comments(int $entry_id, int $limit = 50): array
+	{
+		$entry = $this->get_entry($entry_id);
+		if (!$entry)
+		{
+			return [];
+		}
+		$owner = (int) $entry['user_id'] === (int) $this->user->data['user_id'];
+		$limit = max(1, min(100, $limit));
+		$where = 'c.entry_id = ' . (int) $entry_id;
+		if (!$owner)
+		{
+			$where .= " AND c.comment_status = 'visible'";
+		}
+		$sql = 'SELECT c.*, u.username, u.user_colour
+			FROM ' . $this->comments_table . ' c
+			LEFT JOIN ' . $this->users_table . ' u ON u.user_id = c.user_id
+			WHERE ' . $where . '
+			ORDER BY c.created_at ASC, c.comment_id ASC';
+		$result = $this->db->sql_query_limit($sql, $limit);
+		$comments = [];
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			$comments[] = $row;
+		}
+		$this->db->sql_freeresult($result);
+		return $comments;
+	}
+
+	/**
+	 * Blog owners can hide or restore comments on their own entries.
+	 */
+	public function moderate_comment(int $entry_id, int $comment_id, string $status): void
+	{
+		$entry = $this->get_entry($entry_id);
+		if (!$entry || (int) $entry['user_id'] !== (int) $this->user->data['user_id'] ||
+			!in_array($status, ['visible', 'hidden'], true))
+		{
+			throw new \\RuntimeException('You cannot moderate this blog comment.');
+		}
+		$sql = 'UPDATE ' . $this->comments_table . "
+			SET comment_status = '" . $this->db->sql_escape($status) . "'
+			WHERE comment_id = " . (int) $comment_id . '
+				AND entry_id = ' . (int) $entry_id;
+		$this->db->sql_query($sql);
+	}
+
+
 	public function add_comment(int $entry_id, string $body): int
 	{
 		$user_id = (int) $this->user->data['user_id'];
