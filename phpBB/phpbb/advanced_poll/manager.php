@@ -186,7 +186,7 @@ class manager
 			$sql = 'SELECT COUNT(*) AS vote_count FROM ' . $this->votes_table . '
 				WHERE poll_id = ' . (int) $poll_id . ' AND user_id = ' . $user_id;
 			$result = $this->db->sql_query($sql);
-			$existing = (int) $this->db->sql_fetchfield('vote_count');
+			$existing = (int) $this->db->sql_fetchfield('vote_count', 0, $result);
 			$this->db->sql_freeresult($result);
 			if ($existing && !(bool) $poll['allow_vote_change'])
 			{
@@ -250,7 +250,7 @@ class manager
 			FROM ' . $this->votes_table . '
 			WHERE poll_id = ' . (int) $poll_id;
 		$result = $this->db->sql_query($sql);
-		$poll['total_votes'] = (int) $this->db->sql_fetchfield('total_votes');
+		$poll['total_votes'] = (int) $this->db->sql_fetchfield('total_votes', 0, $result);
 		$this->db->sql_freeresult($result);
 		return $poll;
 	}
