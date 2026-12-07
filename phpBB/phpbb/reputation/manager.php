@@ -145,10 +145,11 @@ class manager
 			return [];
 		}
 		$limit = max(1, min(100, $limit));
-		$sql = 'SELECT actor_id, source_type, source_id, points, reason, entry_time
-			FROM ' . $this->entries_table . '
-			WHERE user_id = ' . (int) $user_id . '
-			ORDER BY entry_time DESC';
+		$sql = 'SELECT r.actor_id, u.username AS actor_username, r.source_type, r.source_id, r.points, r.reason, r.entry_time
+			FROM ' . $this->entries_table . ' r
+			LEFT JOIN ' . $this->users_table . ' u ON u.user_id = r.actor_id
+			WHERE r.user_id = ' . (int) $user_id . '
+			ORDER BY r.entry_time DESC';
 		$result = $this->db->sql_query_limit($sql, $limit);
 		$entries = [];
 		while ($row = $this->db->sql_fetchrow($result))
