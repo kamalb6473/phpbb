@@ -22,7 +22,7 @@ class phpbb_achievement_manager_test extends phpbb_test_case
 			->getMock();
 		$user->data = array('user_id' => 2);
 
-		return new \\phpbb\\achievement\\manager($db, $auth, $user, 'phpbb_');
+		return new \phpbb\achievement\manager($db, $auth, $user, 'phpbb_');
 	}
 
 	public function test_non_admin_cannot_list_achievements()
