@@ -30,6 +30,9 @@ class acp_achievements
 	/** @var language */
 	protected $lang;
 
+	/** @var log_interface */
+	protected $log;
+
 	/** @var request */
 	protected $request;
 
@@ -51,6 +54,7 @@ class acp_achievements
 		global $phpbb_container;
 
 		$this->lang = $phpbb_container->get('language');
+		$this->log = $phpbb_container->get('log');
 		$this->request = $phpbb_container->get('request');
 		$this->template = $phpbb_container->get('template');
 		$this->user = $phpbb_container->get('user');
@@ -94,6 +98,7 @@ class acp_achievements
 							$this->request->variable('icon', ''),
 							$this->request->variable('points', 0)
 						);
+						$this->log_action('LOG_ACHIEVEMENT_CREATED', [$achievement_id]);
 						$this->success('ACHIEVEMENT_CREATED');
 					break;
 
@@ -105,21 +110,27 @@ class acp_achievements
 							$this->request->variable('icon', ''),
 							$this->request->variable('points', 0)
 						);
+						$this->log_action('LOG_ACHIEVEMENT_UPDATED', [$achievement_id]);
 						$this->success('ACHIEVEMENT_UPDATED');
 					break;
 
 					case 'toggle':
-						$this->achievement_manager->set_enabled($achievement_id, (bool) $this->request->variable('enabled', 0));
+						$enabled = (bool) $this->request->variable('enabled', 0);
+						$this->achievement_manager->set_enabled($achievement_id, $enabled);
+						$this->log_action('LOG_ACHIEVEMENT_STATUS_UPDATED', [$achievement_id, $enabled ? 'enabled' : 'disabled']);
 						$this->success('ACHIEVEMENT_STATUS_UPDATED');
 					break;
 
 					case 'delete':
 						$this->achievement_manager->delete_definition($achievement_id);
+						$this->log_action('LOG_ACHIEVEMENT_DELETED', [$achievement_id]);
 						$this->success('ACHIEVEMENT_DELETED');
 					break;
 
 					case 'award':
-						$this->achievement_manager->award($this->request->variable('target_user_id', 0), $achievement_id);
+						$target_user_id = $this->request->variable('target_user_id', 0);
+						$this->achievement_manager->award($target_user_id, $achievement_id);
+						$this->log_action('LOG_ACHIEVEMENT_AWARDED', [$achievement_id, $target_user_id]);
 						$this->success('ACHIEVEMENT_AWARDED');
 					break;
 
@@ -160,6 +171,11 @@ class acp_achievements
 				'U_EDIT' => $this->u_action . '&amp;edit_id=' . rawurlencode($achievement['achievement_id']),
 			]);
 		}
+	}
+
+	protected function log_action(string $language_key, array $params): void
+	{
+		$this->log->add('admin', (int) $this->user->data['user_id'], $this->user->ip, $language_key, false, $params);
 	}
 
 	protected function success(string $language_key): void
