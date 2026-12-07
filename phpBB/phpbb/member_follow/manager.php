@@ -8,11 +8,11 @@
  *
  */
 
-namespace phpbb\\member_follow;
+namespace phpbb\member_follow;
 
-use phpbb\\auth\\auth;
-use phpbb\\db\\driver\\driver_interface;
-use phpbb\\user;
+use phpbb\auth\auth;
+use phpbb\db\driver\driver_interface;
+use phpbb\user;
 
 /**
  * One-way member follow relationships.
@@ -42,11 +42,11 @@ class manager
 		$actor_id = (int) $this->user->data['user_id'];
 		if ($actor_id <= 1 || !$this->auth->acl_get('u_follow_members'))
 		{
-			throw new \\RuntimeException('You are not allowed to follow members.');
+			throw new \RuntimeException('You are not allowed to follow members.');
 		}
 		if ($target_user_id <= 1 || $target_user_id === $actor_id)
 		{
-			throw new \\InvalidArgumentException('Choose another registered member to follow.');
+			throw new \InvalidArgumentException('Choose another registered member to follow.');
 		}
 
 		$sql = 'SELECT user_id FROM ' . $this->users_table . '
@@ -57,7 +57,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$target)
 		{
-			throw new \\InvalidArgumentException('The selected member cannot be followed.');
+			throw new \InvalidArgumentException('The selected member cannot be followed.');
 		}
 
 		$sql = 'SELECT follower_id FROM ' . $this->follows_table . '
@@ -87,7 +87,7 @@ class manager
 		$actor_id = (int) $this->user->data['user_id'];
 		if ($actor_id <= 1 || $target_user_id <= 1 || $target_user_id === $actor_id)
 		{
-			throw new \\InvalidArgumentException('Invalid follow relationship.');
+			throw new \InvalidArgumentException('Invalid follow relationship.');
 		}
 		$this->db->sql_query('DELETE FROM ' . $this->follows_table . '
 			WHERE follower_id = ' . $actor_id . ' AND followed_id = ' . (int) $target_user_id);
