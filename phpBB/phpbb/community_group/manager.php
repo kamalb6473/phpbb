@@ -111,14 +111,9 @@ class manager
 
 	public function approve_member(int $group_id, int $member_id): void
 	{
-		$actor_id = (int) $this->user->data['user_id'];
-		$sql = 'SELECT owner_id FROM ' . $this->groups_table . ' WHERE group_id = ' . (int) $group_id;
-		$result = $this->db->sql_query($sql);
-		$group = $this->db->sql_fetchrow($result);
-		$this->db->sql_freeresult($result);
-		if (!$group || ((int) $group['owner_id'] !== $actor_id && !$this->auth->acl_get('a_')))
+		if (!$this->can_moderate($group_id))
 		{
-			throw new \RuntimeException('Only the group owner or an administrator may approve members.');
+			throw new \\RuntimeException('Only group moderators may approve members.');
 		}
 		$this->db->sql_query("UPDATE " . $this->members_table . " SET membership_status = 'active' WHERE group_id = " . (int) $group_id . " AND user_id = " . (int) $member_id . " AND membership_status = 'pending'");
 	}
