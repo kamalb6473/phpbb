@@ -76,11 +76,11 @@ if ($request->is_set_post('community_action'))
 				trigger_error('NO_MODE');
 		}
 	}
-	catch (\\RuntimeException $exception)
+	catch (\RuntimeException $exception)
 	{
 		$message = $exception->getMessage();
 	}
-	catch (\\InvalidArgumentException $exception)
+	catch (\InvalidArgumentException $exception)
 	{
 		$message = $exception->getMessage();
 	}
