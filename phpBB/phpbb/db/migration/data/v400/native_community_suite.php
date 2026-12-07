@@ -31,7 +31,9 @@ class native_community_suite extends migration
 	{
 		return $this->db_tools->sql_table_exists($this->table_prefix . 'advanced_polls')
 			&& $this->db_tools->sql_table_exists($this->table_prefix . 'advanced_poll_options')
-			&& $this->db_tools->sql_table_exists($this->table_prefix . 'advanced_poll_votes');
+			&& $this->db_tools->sql_table_exists($this->table_prefix . 'advanced_poll_votes')
+			&& $this->db_tools->sql_table_exists($this->table_prefix . 'blog_entries')
+			&& $this->db_tools->sql_table_exists($this->table_prefix . 'blog_comments');
 	}
 
 	public function update_schema(): array
@@ -73,6 +75,37 @@ class native_community_suite extends migration
 					],
 					'PRIMARY_KEY' => ['poll_id', 'option_id', 'user_id'],
 				],
+				$this->table_prefix . 'blog_entries' => [
+					'COLUMNS' => [
+						'entry_id' => ['UINT', null, 'auto_increment'],
+						'user_id' => ['ULINT', 0],
+						'title' => ['VCHAR:255', ''],
+						'body' => ['MTEXT', ''],
+						'visibility' => ['VCHAR:8', 'private'],
+						'entry_status' => ['VCHAR:12', 'draft'],
+						'created_at' => ['TIMESTAMP', 0],
+						'updated_at' => ['TIMESTAMP', 0],
+					],
+					'PRIMARY_KEY' => 'entry_id',
+					'KEYS' => [
+						'blog_user_updated' => ['INDEX', ['user_id', 'updated_at']],
+						'blog_public_updated' => ['INDEX', ['entry_status', 'visibility', 'updated_at']],
+					],
+				],
+				$this->table_prefix . 'blog_comments' => [
+					'COLUMNS' => [
+						'comment_id' => ['UINT', null, 'auto_increment'],
+						'entry_id' => ['ULINT', 0],
+						'user_id' => ['ULINT', 0],
+						'body' => ['MTEXT', ''],
+						'comment_status' => ['VCHAR:8', 'visible'],
+						'created_at' => ['TIMESTAMP', 0],
+					],
+					'PRIMARY_KEY' => 'comment_id',
+					'KEYS' => [
+						'blog_comment_entry' => ['INDEX', ['entry_id', 'created_at']],
+					],
+				],
 			],
 		];
 	}
@@ -81,6 +114,8 @@ class native_community_suite extends migration
 	{
 		return [
 			'drop_tables' => [
+				$this->table_prefix . 'blog_comments',
+				$this->table_prefix . 'blog_entries',
 				$this->table_prefix . 'advanced_poll_votes',
 				$this->table_prefix . 'advanced_poll_options',
 				$this->table_prefix . 'advanced_polls',
@@ -92,12 +127,14 @@ class native_community_suite extends migration
 	{
 		return [
 			['permission.add', ['u_create_advanced_poll']],
+			['permission.add', ['u_blog']],
 		];
 	}
 
 	public function revert_data(): array
 	{
 		return [
+			['permission.remove', ['u_blog']],
 			['permission.remove', ['u_create_advanced_poll']],
 		];
 	}
