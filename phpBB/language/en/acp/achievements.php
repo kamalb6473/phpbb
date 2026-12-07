@@ -49,9 +49,4 @@ $lang = array_merge($lang, [
 	'ACHIEVEMENT_DELETED' => 'Achievement deleted successfully.',
 	'ACHIEVEMENT_AWARDED' => 'Achievement awarded successfully.',
 	'ACHIEVEMENT_OPERATION_FAILED' => 'The achievement operation could not be completed: %s',
-	'LOG_ACHIEVEMENT_CREATED' => '<strong>Created achievement</strong><br>» %s',
-	'LOG_ACHIEVEMENT_UPDATED' => '<strong>Updated achievement</strong><br>» %s',
-	'LOG_ACHIEVEMENT_STATUS_UPDATED' => '<strong>Changed achievement status</strong><br>» %1$s: %2$s',
-	'LOG_ACHIEVEMENT_DELETED' => '<strong>Deleted achievement</strong><br>» %s',
-	'LOG_ACHIEVEMENT_AWARDED' => '<strong>Awarded achievement</strong><br>» %1$s to member ID %2$s',
 ]);
