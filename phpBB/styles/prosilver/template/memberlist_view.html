@@ -26,16 +26,16 @@
 			<!-- IF U_USER_BAN --> [ <a href="{U_USER_BAN}"><!-- IF S_USER_BANNED -->{L_USER_BANNED}<!-- ELSE -->{L_USER_BAN}<!-- ENDIF --></a> ]<!-- ENDIF -->
 			<!-- IF U_SWITCH_PERMISSIONS --> [ <a href="{U_SWITCH_PERMISSIONS}">{L_USE_PERMISSIONS}</a> ]<!-- ENDIF -->
 			<!-- IF S_CAN_FOLLOW -->
-				<dd class="member-follow-controls">
+				<span class="member-follow-controls">
 					<!-- IF S_IS_FOLLOWING -->
 						<button type="submit" formaction="{U_FOLLOW_ACTION}" formmethod="post" class="button2" name="follow_action" value="unfollow">{L_UNFOLLOW_MEMBER}</button>
 					<!-- ELSE -->
 						<button type="submit" formaction="{U_FOLLOW_ACTION}" formmethod="post" class="button1" name="follow_action" value="follow">{L_FOLLOW_MEMBER}</button>
 					<!-- ENDIF -->
-				</dd>
+				</span>
 			<!-- ENDIF -->
-			<dd class="member-follow-counts">{L_MEMBER_FOLLOW_COUNTS}: {FOLLOWER_COUNT} · {FOLLOWING_COUNT}</dd>
 		</dd>
+		<dt>{L_MEMBER_FOLLOW_COUNTS}{L_COLON}</dt> <dd>{FOLLOWER_COUNT} · {FOLLOWING_COUNT}</dd>
 		<!-- IF S_USER_INACTIVE --><dt>{L_USER_IS_INACTIVE}{L_COLON}</dt> <dd>{USER_INACTIVE_REASON}</dd><!-- ENDIF -->
 		<!-- IF AGE !== '' --><dt>{L_AGE}{L_COLON}</dt> <dd>{AGE}</dd><!-- ENDIF -->
 		<!-- IF S_GROUP_OPTIONS --><dt>{L_USERGROUPS}{L_COLON}</dt> <dd><select name="g">{S_GROUP_OPTIONS}</select> <input type="submit" name="submit" value="{L_GO}" class="button1 button button-form-bold" /></dd><!-- ENDIF -->
