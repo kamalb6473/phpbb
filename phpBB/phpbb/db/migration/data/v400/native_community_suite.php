@@ -32,8 +32,6 @@ class native_community_suite extends migration
 		return $this->db_tools->sql_table_exists($this->table_prefix . 'advanced_polls')
 			&& $this->db_tools->sql_table_exists($this->table_prefix . 'advanced_poll_options')
 			&& $this->db_tools->sql_table_exists($this->table_prefix . 'advanced_poll_votes')
-			&& $this->db_tools->sql_table_exists($this->table_prefix . 'blog_entries')
-			&& $this->db_tools->sql_table_exists($this->table_prefix . 'blog_comments');
 	}
 
 	public function update_schema(): array
@@ -114,8 +112,6 @@ class native_community_suite extends migration
 	{
 		return [
 			'drop_tables' => [
-				$this->table_prefix . 'blog_comments',
-				$this->table_prefix . 'blog_entries',
 				$this->table_prefix . 'advanced_poll_votes',
 				$this->table_prefix . 'advanced_poll_options',
 				$this->table_prefix . 'advanced_polls',
@@ -127,14 +123,12 @@ class native_community_suite extends migration
 	{
 		return [
 			['permission.add', ['u_create_advanced_poll']],
-			['permission.add', ['u_blog']],
 		];
 	}
 
 	public function revert_data(): array
 	{
 		return [
-			['permission.remove', ['u_blog']],
 			['permission.remove', ['u_create_advanced_poll']],
 		];
 	}
