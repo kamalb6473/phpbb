@@ -50,4 +50,7 @@ $lang = array_merge($lang, [
 	'BLOG_HIDE_COMMENT' => 'Hide comment',
 	'BLOG_RESTORE_COMMENT' => 'Restore comment',
 	'BLOG_COMMENT_MODERATION_NOT_ALLOWED' => 'You cannot moderate this comment.',
+	'BLOG_RSS' => 'RSS feed',
+	'BLOG_ATOM' => 'Atom feed',
+	'BLOG_FEED_DESCRIPTION' => 'Latest public entries from community member blogs.',
 ]);
