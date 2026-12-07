@@ -11,11 +11,11 @@
  *
  */
 
-namespace phpbb\\achievement;
+namespace phpbb\achievement;
 
-use phpbb\\db\\driver\\driver_interface;
-use phpbb\\event\\data;
-use Symfony\\Component\\EventDispatcher\\EventSubscriberInterface;
+use phpbb\db\driver\driver_interface;
+use phpbb\event\data;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
  * Awards post-count achievements after phpBB has committed a submitted post.
