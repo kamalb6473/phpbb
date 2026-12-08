@@ -221,6 +221,76 @@ class manager
 		}
 	}
 
+	/**
+	 * Fetch one visible event and an aggregate of its RSVP responses.
+	 */
+	public function get_event(int $event_id): array
+	{
+		$user_id = (int) $this->user->data['user_id'];
+		if ($event_id < 1 || !$this->auth->acl_get('u_view_calendar'))
+		{
+			throw new \\InvalidArgumentException('Calendar event does not exist.');
+		}
+
+		$sql = 'SELECT event_id, user_id, group_id, visibility, title, description, starts_at, ends_at, timezone, recurrence, repeat_until, event_status FROM ' . $this->events_table . ' WHERE event_id = ' . (int) $event_id;
+		$result = $this->db->sql_query($sql);
+		$event = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$event || $event['event_status'] !== 'published')
+		{
+			throw new \\InvalidArgumentException('Calendar event does not exist.');
+		}
+
+		$is_owner = (int) $event['user_id'] === $user_id;
+		if ($event['visibility'] === 'private' && !$is_owner)
+		{
+			throw new \\InvalidArgumentException('Calendar event does not exist.');
+		}
+		if ($event['visibility'] === 'members' && $user_id <= 1 && !$is_owner)
+		{
+			throw new \\InvalidArgumentException('Calendar event does not exist.');
+		}
+		if ((int) $event['group_id'] > 0 && !$is_owner)
+		{
+			$sql = "SELECT group_id FROM " . $this->group_members_table . " WHERE group_id = " . (int) $event['group_id'] . " AND user_id = " . $user_id . " AND membership_status = 'active'";
+			$result = $this->db->sql_query($sql);
+			$membership = $this->db->sql_fetchrow($result);
+			$this->db->sql_freeresult($result);
+			if (!$membership)
+			{
+				throw new \\InvalidArgumentException('Calendar event does not exist.');
+			}
+		}
+
+		$counts = ['going' => 0, 'maybe' => 0, 'declined' => 0];
+		$sql = 'SELECT rsvp_status, COUNT(*) AS response_count FROM ' . $this->rsvps_table . ' WHERE event_id = ' . (int) $event_id . ' GROUP BY rsvp_status';
+		$result = $this->db->sql_query($sql);
+		while ($row = $this->db->sql_fetchrow($result))
+		{
+			if (isset($counts[$row['rsvp_status']]))
+			{
+				$counts[$row['rsvp_status']] = (int) $row['response_count'];
+			}
+		}
+		$this->db->sql_freeresult($result);
+		$event['rsvp_counts'] = $counts;
+
+		$event['my_rsvp'] = null;
+		if ($user_id > 1)
+		{
+			$sql = 'SELECT rsvp_status FROM ' . $this->rsvps_table . ' WHERE event_id = ' . (int) $event_id . ' AND user_id = ' . $user_id;
+			$result = $this->db->sql_query($sql);
+			$rsvp = $this->db->sql_fetchrow($result);
+			$this->db->sql_freeresult($result);
+			if ($rsvp)
+			{
+				$event['my_rsvp'] = $rsvp['rsvp_status'];
+			}
+		}
+
+		return $event;
+	}
+
 	public function upcoming(int $from = 0, int $limit = 50): array
 	{
 		if (!$this->auth->acl_get('u_view_calendar'))
