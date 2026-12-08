@@ -78,6 +78,116 @@ class manager
 		return (int) $this->db->sql_nextid();
 	}
 
+	/**
+	 * Update an event owned by the current member or by an administrator.
+	 */
+	public function update(int $event_id, string $title, string $description, int $starts_at, int $ends_at, string $timezone = 'UTC', string $recurrence = 'none', int $repeat_until = 0, string $visibility = 'public'): void
+	{
+		$user_id = (int) $this->user->data['user_id'];
+		$is_admin = $this->auth->acl_get('a_');
+		if ($user_id <= 1 || (!$is_admin && !$this->auth->acl_get('u_create_event')))
+		{
+			throw new \\RuntimeException('You are not allowed to update calendar events.');
+		}
+		if ($event_id < 1)
+		{
+			throw new \\InvalidArgumentException('Invalid calendar event.');
+		}
+
+		$sql = 'SELECT user_id, group_id, event_status FROM ' . $this->events_table . ' WHERE event_id = ' . (int) $event_id;
+		$result = $this->db->sql_query($sql);
+		$event = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$event || (!$is_admin && (int) $event['user_id'] !== $user_id))
+		{
+			throw new \\RuntimeException('You are not allowed to update this calendar event.');
+		}
+		if ($event['event_status'] !== 'published')
+		{
+			throw new \\RuntimeException('Only published calendar events can be updated.');
+		}
+		$this->assert_valid_event($title, $description, $starts_at, $ends_at, $timezone, $recurrence, $repeat_until, $visibility);
+		$this->assert_group_membership((int) $event['group_id'], $user_id);
+
+		$data = [
+			'title' => trim($title),
+			'description' => trim($description),
+			'starts_at' => $starts_at,
+			'ends_at' => $ends_at,
+			'timezone' => $timezone,
+			'recurrence' => $recurrence,
+			'repeat_until' => $repeat_until,
+			'visibility' => $visibility,
+		];
+		$this->db->sql_query('UPDATE ' . $this->events_table . ' SET ' . $this->db->sql_build_array('UPDATE', $data) . ' WHERE event_id = ' . (int) $event_id);
+	}
+
+	/**
+	 * Cancel an event without deleting its RSVP history.
+	 */
+	public function cancel(int $event_id): void
+	{
+		$user_id = (int) $this->user->data['user_id'];
+		$is_admin = $this->auth->acl_get('a_');
+		if ($user_id <= 1 || (!$is_admin && !$this->auth->acl_get('u_create_event')))
+		{
+			throw new \\RuntimeException('You are not allowed to cancel calendar events.');
+		}
+		if ($event_id < 1)
+		{
+			throw new \\InvalidArgumentException('Invalid calendar event ID.');
+		}
+
+		$sql = 'SELECT user_id, event_status FROM ' . $this->events_table . ' WHERE event_id = ' . (int) $event_id;
+		$result = $this->db->sql_query($sql);
+		$event = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$event || (!$is_admin && (int) $event['user_id'] !== $user_id))
+		{
+			throw new \\RuntimeException('You are not allowed to cancel this calendar event.');
+		}
+		if ($event['event_status'] !== 'published')
+		{
+			throw new \\RuntimeException('This calendar event is already cancelled or unavailable.');
+		}
+
+		$this->db->sql_query("UPDATE " . $this->events_table . " SET event_status = 'cancelled' WHERE event_id = " . (int) $event_id);
+	}
+
+	/**
+	 * Validate fields shared by event creation and editing.
+	 */
+	protected function assert_valid_event(string $title, string $description, int $starts_at, int $ends_at, string $timezone, string $recurrence, int $repeat_until, string $visibility): void
+	{
+		if (trim($title) === '' || mb_strlen($title, 'UTF-8') > 255 || mb_strlen($description, 'UTF-8') > 10000 ||
+			$starts_at <= 0 || $ends_at <= $starts_at || !in_array($recurrence, ['none', 'daily', 'weekly', 'monthly'], true) ||
+			($recurrence !== 'none' && $repeat_until < $starts_at) ||
+			!in_array($timezone, timezone_identifiers_list(), true) ||
+			!in_array($visibility, ['public', 'members', 'private'], true))
+		{
+			throw new \\InvalidArgumentException('Invalid calendar event.');
+		}
+	}
+
+	/**
+	 * Ensure group events are managed by an active group member.
+	 */
+	protected function assert_group_membership(int $group_id, int $user_id): void
+	{
+		if ($group_id < 1)
+		{
+			return;
+		}
+		$sql = "SELECT group_id FROM " . $this->group_members_table . " WHERE group_id = " . (int) $group_id . " AND user_id = " . (int) $user_id . " AND membership_status = 'active'";
+		$result = $this->db->sql_query($sql);
+		$membership = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$membership)
+		{
+			throw new \\RuntimeException('Only active group members may manage group events.');
+		}
+	}
+
 	public function rsvp(int $event_id, string $status = 'going'): void
 	{
 		$user_id = (int) $this->user->data['user_id'];
