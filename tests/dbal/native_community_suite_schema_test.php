@@ -46,6 +46,10 @@ class phpbb_dbal_native_community_suite_schema_test extends phpbb_database_test_
 			'advanced_poll_votes',
 			'blog_entries',
 			'blog_comments',
+			'community_groups',
+			'community_group_members',
+			'calendar_events',
+			'calendar_rsvps',
 		];
 
 		foreach ($tables as $table)
