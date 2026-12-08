@@ -8,9 +8,9 @@
  *
  */
 
-namespace phpbb\\db\\migration\\data\\v400;
+namespace phpbb\db\migration\data\v400;
 
-use phpbb\\db\\migration\\migration;
+use phpbb\db\migration\migration;
 
 /**
  * Native community groups and calendar event extensions.
