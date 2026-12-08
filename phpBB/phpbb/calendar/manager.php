@@ -107,7 +107,10 @@ class manager
 			throw new \\RuntimeException('Only published calendar events can be updated.');
 		}
 		$this->assert_valid_event($title, $description, $starts_at, $ends_at, $timezone, $recurrence, $repeat_until, $visibility);
-		$this->assert_group_membership((int) $event['group_id'], $user_id);
+		if (!$is_admin)
+		{
+			$this->assert_group_membership((int) $event['group_id'], $user_id);
+		}
 
 		$data = [
 			'title' => trim($title),
