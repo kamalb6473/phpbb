@@ -33,7 +33,7 @@ class phpbb_calendar_manager_test extends phpbb_test_case
 			->getMock();
 		$user->data = ['user_id' => $user_id];
 
-		return new \\phpbb\\calendar\\manager($db, $auth, $user, 'phpbb_');
+		return new \phpbb\calendar\manager($db, $auth, $user, 'phpbb_');
 	}
 
 	public function test_guest_cannot_create_event()

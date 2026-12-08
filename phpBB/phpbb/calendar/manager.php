@@ -43,23 +43,12 @@ class manager
 		{
 			throw new \RuntimeException('You are not allowed to create calendar events.');
 		}
-		if (trim($title) === '' || mb_strlen($title, 'UTF-8') > 255 || mb_strlen($description, 'UTF-8') > 10000 ||
-			$starts_at <= 0 || $ends_at <= $starts_at || !in_array($recurrence, ['none', 'daily', 'weekly', 'monthly'], true) ||
-			($recurrence !== 'none' && $repeat_until < $starts_at) || !in_array($timezone, timezone_identifiers_list(), true) || !in_array($visibility, ['public', 'members', 'private'], true) || $group_id < 0)
+		$this->assert_valid_event($title, $description, $starts_at, $ends_at, $timezone, $recurrence, $repeat_until, $visibility);
+		if ($group_id < 0)
 		{
 			throw new \InvalidArgumentException('Invalid calendar event.');
 		}
-		if ($group_id > 0)
-		{
-			$sql = "SELECT group_id FROM " . $this->group_members_table . " WHERE group_id = " . (int) $group_id . " AND user_id = " . $user_id . " AND membership_status = 'active'";
-			$result = $this->db->sql_query($sql);
-			$membership = $this->db->sql_fetchrow($result);
-			$this->db->sql_freeresult($result);
-			if (!$membership)
-			{
-				throw new \RuntimeException('Only active group members may create group events.');
-			}
-		}
+		$this->assert_group_membership($group_id, $user_id);
 		$data = [
 			'user_id' => $user_id,
 			'group_id' => $group_id,
@@ -87,11 +76,11 @@ class manager
 		$is_admin = $this->auth->acl_get('a_');
 		if ($user_id <= 1 || (!$is_admin && !$this->auth->acl_get('u_create_event')))
 		{
-			throw new \\RuntimeException('You are not allowed to update calendar events.');
+			throw new \RuntimeException('You are not allowed to update calendar events.');
 		}
 		if ($event_id < 1)
 		{
-			throw new \\InvalidArgumentException('Invalid calendar event.');
+			throw new \InvalidArgumentException('Invalid calendar event.');
 		}
 
 		$sql = 'SELECT user_id, group_id, event_status FROM ' . $this->events_table . ' WHERE event_id = ' . (int) $event_id;
@@ -100,11 +89,11 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$event || (!$is_admin && (int) $event['user_id'] !== $user_id))
 		{
-			throw new \\RuntimeException('You are not allowed to update this calendar event.');
+			throw new \RuntimeException('You are not allowed to update this calendar event.');
 		}
 		if ($event['event_status'] !== 'published')
 		{
-			throw new \\RuntimeException('Only published calendar events can be updated.');
+			throw new \RuntimeException('Only published calendar events can be updated.');
 		}
 		$this->assert_valid_event($title, $description, $starts_at, $ends_at, $timezone, $recurrence, $repeat_until, $visibility);
 		if (!$is_admin)
@@ -134,11 +123,11 @@ class manager
 		$is_admin = $this->auth->acl_get('a_');
 		if ($user_id <= 1 || (!$is_admin && !$this->auth->acl_get('u_create_event')))
 		{
-			throw new \\RuntimeException('You are not allowed to cancel calendar events.');
+			throw new \RuntimeException('You are not allowed to cancel calendar events.');
 		}
 		if ($event_id < 1)
 		{
-			throw new \\InvalidArgumentException('Invalid calendar event ID.');
+			throw new \InvalidArgumentException('Invalid calendar event ID.');
 		}
 
 		$sql = 'SELECT user_id, event_status FROM ' . $this->events_table . ' WHERE event_id = ' . (int) $event_id;
@@ -147,11 +136,11 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$event || (!$is_admin && (int) $event['user_id'] !== $user_id))
 		{
-			throw new \\RuntimeException('You are not allowed to cancel this calendar event.');
+			throw new \RuntimeException('You are not allowed to cancel this calendar event.');
 		}
 		if ($event['event_status'] !== 'published')
 		{
-			throw new \\RuntimeException('This calendar event is already cancelled or unavailable.');
+			throw new \RuntimeException('This calendar event is already cancelled or unavailable.');
 		}
 
 		$this->db->sql_query("UPDATE " . $this->events_table . " SET event_status = 'cancelled' WHERE event_id = " . (int) $event_id);
@@ -168,7 +157,7 @@ class manager
 			!in_array($timezone, timezone_identifiers_list(), true) ||
 			!in_array($visibility, ['public', 'members', 'private'], true))
 		{
-			throw new \\InvalidArgumentException('Invalid calendar event.');
+			throw new \InvalidArgumentException('Invalid calendar event.');
 		}
 	}
 
@@ -187,7 +176,7 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$membership)
 		{
-			throw new \\RuntimeException('Only active group members may manage group events.');
+			throw new \RuntimeException('Only active group members may manage group events.');
 		}
 	}
 
