@@ -66,6 +66,16 @@ class phpbb_calendar_manager_test extends phpbb_test_case
 		$manager->cancel(1);
 	}
 
+	public function test_guest_cannot_view_calendar_event()
+	{
+		$manager = $this->create_manager(ANONYMOUS);
+
+		$this->expectException('InvalidArgumentException');
+		$this->expectExceptionMessage('Calendar event does not exist.');
+
+		$manager->get_event(1);
+	}
+
 	public function test_invalid_event_id_is_rejected_before_database_access()
 	{
 		$manager = $this->create_manager(2);
