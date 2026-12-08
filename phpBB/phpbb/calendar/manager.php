@@ -229,7 +229,7 @@ class manager
 		$user_id = (int) $this->user->data['user_id'];
 		if ($event_id < 1 || !$this->auth->acl_get('u_view_calendar'))
 		{
-			throw new \\InvalidArgumentException('Calendar event does not exist.');
+			throw new \InvalidArgumentException('Calendar event does not exist.');
 		}
 
 		$sql = 'SELECT event_id, user_id, group_id, visibility, title, description, starts_at, ends_at, timezone, recurrence, repeat_until, event_status FROM ' . $this->events_table . ' WHERE event_id = ' . (int) $event_id;
@@ -238,17 +238,17 @@ class manager
 		$this->db->sql_freeresult($result);
 		if (!$event || $event['event_status'] !== 'published')
 		{
-			throw new \\InvalidArgumentException('Calendar event does not exist.');
+			throw new \InvalidArgumentException('Calendar event does not exist.');
 		}
 
 		$is_owner = (int) $event['user_id'] === $user_id;
 		if ($event['visibility'] === 'private' && !$is_owner)
 		{
-			throw new \\InvalidArgumentException('Calendar event does not exist.');
+			throw new \InvalidArgumentException('Calendar event does not exist.');
 		}
 		if ($event['visibility'] === 'members' && $user_id <= 1 && !$is_owner)
 		{
-			throw new \\InvalidArgumentException('Calendar event does not exist.');
+			throw new \InvalidArgumentException('Calendar event does not exist.');
 		}
 		if ((int) $event['group_id'] > 0 && !$is_owner)
 		{
@@ -258,7 +258,7 @@ class manager
 			$this->db->sql_freeresult($result);
 			if (!$membership)
 			{
-				throw new \\InvalidArgumentException('Calendar event does not exist.');
+				throw new \InvalidArgumentException('Calendar event does not exist.');
 			}
 		}
 
